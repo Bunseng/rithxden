@@ -1,0 +1,95 @@
+.countdown {
+  position: relative;
+  isolation: isolate;
+}
+
+.countdown__inner {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---- blessing marquee ---------------------------------------------- */
+.countdown__marquee {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  /* fades out at both ends so it never collides with the section edges */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+.countdown__track {
+  display: flex;
+  flex-shrink: 0;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .countdown__track {
+    animation: drift 54s linear infinite;
+  }
+}
+/* three copies, so translating by exactly one third loops seamlessly */
+@keyframes drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-33.3333%, 0, 0); }
+}
+
+.countdown__blessing {
+  font-size: clamp(2.4rem, 11vw, 4.4rem);
+  line-height: 1.5;
+  color: var(--cream);
+  opacity: 0.055;
+  letter-spacing: normal;
+  padding-block: 0.3em 0.2em;
+}
+.countdown__dot {
+  padding-inline: 0.6em;
+}
+
+/* ---- cells ---------------------------------------------------------- */
+.countdown__cells {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.4rem, 2.5vw, 1.2rem);
+  max-width: 30rem;
+  margin-inline: auto;
+}
+
+.countdown__cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: clamp(0.7rem, 3vw, 1.1rem) 0.3rem;
+  border: 1px solid rgb(244 203 139 / 0.26);
+  border-radius: 3px;
+  background: rgb(20 26 6 / 0.26);
+  backdrop-filter: blur(3px);
+}
+
+.countdown__num {
+  font-family: var(--f-body-kh);
+  font-weight: 600;
+  font-size: clamp(1.3rem, 7vw, 2.2rem);
+  line-height: 1.35;
+  color: var(--sand);
+  letter-spacing: normal;
+  /* Khmer digits carry no ascenders, but the font metrics still need room */
+  padding-block: 0.2em 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown__unit {
+  font-size: clamp(0.6rem, 2.6vw, 0.74rem);
+  line-height: var(--lh-khmer);
+  color: var(--sage-light);
+  opacity: 0.84;
+  letter-spacing: normal;
+  padding-block: 0.25em;
+}

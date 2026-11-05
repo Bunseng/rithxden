@@ -1,0 +1,56 @@
+.couple__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: clamp(1.8rem, 6vw, 3rem);
+  justify-items: center;
+}
+
+.couple__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.5rem;
+  max-width: 17rem;
+  width: 100%;
+  will-change: transform;
+}
+
+.couple__frame {
+  width: min(64vw, 260px);
+  aspect-ratio: 4 / 5;
+  margin-bottom: 0.4rem;
+}
+
+.couple__label {
+  margin: 0;
+  font-family: var(--f-ceremony);
+  font-size: clamp(0.66rem, 2.7vw, 0.78rem);
+  line-height: var(--lh-khmer-tight);
+  letter-spacing: normal;
+  color: var(--sand-mid);
+  opacity: 0.85;
+  padding-block: 0.32em 0.22em;
+}
+
+.couple__name {
+  margin: 0;
+  font-family: var(--f-logo);
+  font-size: clamp(1.05rem, 4.6vw, 1.45rem);
+  line-height: var(--lh-khmer-tight);
+  letter-spacing: normal;
+  color: var(--sand);
+  padding-block: 0.32em 0.22em;
+}
+
+.couple__parents {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1em;
+  font-size: clamp(0.72rem, 3vw, 0.84rem);
+  line-height: var(--lh-khmer);
+  color: var(--sage-light);
+  opacity: 0.82;
+  padding-block: 0.25em;
+}

@@ -113,6 +113,8 @@ async function run() {
     await page.waitForSelector('.cover', { timeout: 8000 }).catch(() => note(vp.name, 'cover never appeared'))
     await page.waitForTimeout(2200) // let the cover reveal finish
     await page.screenshot({ path: path.join(dir, '02-cover.png') })
+    const coverAudit = await page.evaluate(AUDIT)
+    for (const o of coverAudit.overflow) note(vp.name, `cover overflow ${o.sel} ${o.left}..${o.right}`)
 
     audit = await page.evaluate(AUDIT)
     if (audit.docScrollW > audit.vw + 1) note(vp.name, `cover scrolls sideways: ${audit.docScrollW} > ${audit.vw}`)
@@ -153,6 +155,63 @@ async function run() {
       return hits
     })
     for (const h of underBar ?? []) note(vp.name, `under the top bar: ${h}`)
+
+    // ---- every section below the cover ----
+    const SECTIONS = [
+      ['formal', '.formal'],
+      ['couple', '.couple'],
+      ['countdown', '.countdown'],
+      ['programme', '.prog'],
+      ['story', '.story'],
+      ['candlelight', '.candle'],
+      ['gallery', '.gallery'],
+      ['venue', '.venue'],
+      ['gift', '.gift'],
+      ['thanks', '.thanks'],
+    ]
+
+    for (const [i, [name, sel]] of SECTIONS.entries()) {
+      const el = page.locator(sel).first()
+      if ((await el.count()) === 0) {
+        note(vp.name, `section missing: ${name}`)
+        continue
+      }
+      await el.scrollIntoViewIfNeeded()
+      // let the section's own ScrollTrigger animation play out
+      await page.waitForTimeout(1500)
+      await page.screenshot({ path: path.join(dir, `03-${String(i + 1).padStart(2, '0')}-${name}.png`) })
+
+      const a = await page.evaluate(AUDIT)
+      if (a.docScrollW > a.vw + 1) note(vp.name, `${name} scrolls sideways: ${a.docScrollW} > ${a.vw}`)
+      for (const o of a.overflow) note(vp.name, `${name} overflow ${o.sel} ${o.left}..${o.right}`)
+      for (const c of a.clipped) note(vp.name, `${name} clipped Khmer .${c.sel} h=${c.h} lh=${c.lh}`)
+    }
+
+    // the candlelight canvas must actually fill its section
+    const canvasFit = await page.evaluate(() => {
+      const c = document.querySelector('.candle__canvas')
+      const host = document.querySelector('.candle')
+      if (!c || !host) return null
+      const a = c.getBoundingClientRect()
+      const b = host.getBoundingClientRect()
+      return { cw: Math.round(a.width), ch: Math.round(a.height), hw: Math.round(b.width), hh: Math.round(b.height) }
+    })
+    if (canvasFit && (Math.abs(canvasFit.cw - canvasFit.hw) > 2 || Math.abs(canvasFit.ch - canvasFit.hh) > 2)) {
+      note(vp.name, `candle canvas ${canvasFit.cw}x${canvasFit.ch} does not fill section ${canvasFit.hw}x${canvasFit.hh}`)
+    }
+
+    // the full-screen gallery viewer
+    const tile = page.locator('.gallery__tile').first()
+    if (await tile.count()) {
+      await tile.scrollIntoViewIfNeeded()
+      await tile.click()
+      await page.waitForTimeout(700)
+      await page.screenshot({ path: path.join(dir, '04-lightbox.png') })
+      const lbAudit = await page.evaluate(AUDIT)
+      for (const o of lbAudit.overflow) note(vp.name, `lightbox overflow ${o.sel} ${o.left}..${o.right}`)
+      await page.keyboard.press('Escape')
+      await page.waitForTimeout(300)
+    }
 
     for (const e of errors) note(vp.name, `console: ${e}`)
 

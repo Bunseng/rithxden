@@ -1,0 +1,100 @@
+.prog__list {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+/* ---- the gold thread ------------------------------------------------ */
+.prog__thread {
+  position: absolute;
+  left: calc(var(--thread-x) - 1px);
+  top: 1.2rem;
+  width: 2px;
+  /* An <svg> is a replaced element: with `height: auto` it would take its
+     intrinsic viewBox height (100px) instead of stretching to the list. */
+  height: calc(100% - 2.4rem);
+  overflow: visible;
+}
+.prog__thread-line {
+  stroke: var(--sand-mid);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.55;
+  vector-effect: non-scaling-stroke;
+}
+
+.prog__list {
+  --thread-x: 0.8rem;   /* centre of the thread */
+  --icon-col: 2.6rem;   /* the icon column, to the right of the thread */
+}
+
+/* ---- items ---------------------------------------------------------- */
+/* thread gutter | icon | text */
+.prog__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(var(--thread-x) * 2) var(--icon-col) minmax(0, 1fr);
+  align-items: start;
+  gap: 0 clamp(0.4rem, 2vw, 0.8rem);
+  padding-block: clamp(0.8rem, 3svh, 1.3rem);
+}
+
+/* the bead on the thread, level with the icon */
+.prog__node {
+  position: absolute;
+  left: calc(var(--thread-x) - 3.5px);
+  top: calc(clamp(0.8rem, 3svh, 1.3rem) + 0.75rem);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgb(161 173 133 / 0.45);
+  will-change: transform;
+}
+
+.prog__icon {
+  grid-column: 2;
+  display: grid;
+  place-items: center;
+  color: rgb(161 173 133 / 0.6);
+}
+.prog__icon svg {
+  width: clamp(28px, 8vw, 36px);
+  height: auto;
+}
+
+.prog__text {
+  grid-column: 3;
+  min-width: 0;
+  padding-top: 0.1rem;
+}
+
+.prog__time {
+  margin: 0 0 0.15rem;
+  font-family: var(--f-body-kh);
+  font-weight: 600;
+  font-size: clamp(0.76rem, 3.2vw, 0.9rem);
+  line-height: var(--lh-khmer);
+  color: var(--sand);
+  letter-spacing: normal;
+  padding-block: 0.25em 0.15em;
+}
+
+.prog__title {
+  margin: 0;
+  font-size: clamp(0.76rem, 3.2vw, 0.9rem);
+  line-height: var(--lh-khmer);
+  color: var(--cream-warm);
+  opacity: 0.88;
+  letter-spacing: normal;
+  padding-block: 0.25em;
+}
+
+@media (min-width: 600px) {
+  .prog__list {
+    --thread-x: 1.2rem;
+    --icon-col: 3.2rem;
+  }
+}

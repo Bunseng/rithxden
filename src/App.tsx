@@ -1,15 +1,28 @@
 import { useEffect, useState } from 'react'
 import { Envelope } from './components/Envelope'
 import { Cover } from './components/Cover'
+import { Formal } from './components/Formal'
+import { Couple } from './components/Couple'
+import { Countdown } from './components/Countdown'
+import { Programme } from './components/Programme'
+import { Story } from './components/Story'
+import { Candlelight } from './components/Candlelight'
+import { Gallery } from './components/Gallery'
+import { Venue } from './components/Venue'
+import { Gift } from './components/Gift'
+import { Thanks } from './components/Thanks'
 import { TopBar } from './components/TopBar'
+import { ClipDefs } from './components/ClipDefs'
 import { AppStateProvider } from './hooks/AppStateProvider'
 import { useApp, useDeviceTier, useReducedMotion } from './hooks/useAppState'
+import { ScrollTrigger } from './hooks/useReveal'
 import { site } from './data/wedding'
 import './styles/global.css'
 import './styles/paper.css'
+import './styles/sections.css'
 
 function Shell() {
-  const { opened, lang } = useApp()
+  const { lang } = useApp()
   const tier = useDeviceTier()
   const reduced = useReducedMotion()
   const [revealed, setRevealed] = useState(false)
@@ -27,17 +40,22 @@ function Shell() {
   useEffect(() => {
     if (!revealed || tier !== 'full' || reduced) return
     let raf = 0
-    let lenis: { raf: (t: number) => void; destroy: () => void } | null = null
+    let lenis: import('lenis').default | null = null
     let cancelled = false
 
     import('lenis').then(({ default: Lenis }) => {
       if (cancelled) return
-      lenis = new Lenis({ duration: 1.1, smoothWheel: true })
+      const l = new Lenis({ duration: 1.1, smoothWheel: true })
+      lenis = l
+      // ScrollTrigger has to be told about Lenis's scroll, or every pinned
+      // section measures against a position that is no longer current.
+      l.on('scroll', ScrollTrigger.update)
       const tick = (time: number) => {
-        lenis?.raf(time)
+        l.raf(time)
         raf = requestAnimationFrame(tick)
       }
       raf = requestAnimationFrame(tick)
+      ScrollTrigger.refresh()
     })
 
     return () => {
@@ -47,8 +65,17 @@ function Shell() {
     }
   }, [revealed, tier, reduced])
 
+  // Layout settles after the fonts land; stale trigger positions would leave
+  // the pinned story section measuring the wrong height.
+  useEffect(() => {
+    if (!revealed) return
+    document.fonts?.ready.then(() => ScrollTrigger.refresh())
+  }, [revealed])
+
   return (
     <div data-lang={lang}>
+      <ClipDefs />
+
       {revealed && <TopBar />}
 
       {!revealed && <Envelope onOpened={() => setRevealed(true)} />}
@@ -56,7 +83,16 @@ function Shell() {
       {revealed && (
         <main>
           <Cover />
-          {/* Sections 3–12 land here next. */}
+          <Formal />
+          <Couple />
+          <Countdown />
+          <Programme />
+          <Story />
+          <Candlelight />
+          <Gallery />
+          <Venue />
+          <Gift />
+          <Thanks />
         </main>
       )}
 
@@ -65,9 +101,6 @@ function Shell() {
           <span>{site.credit}</span>
         </footer>
       )}
-
-      {/* `opened` drives the audio; referenced so the dependency is explicit. */}
-      <span hidden data-opened={opened} />
     </div>
   )
 }

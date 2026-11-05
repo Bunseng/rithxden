@@ -48,8 +48,10 @@ export const strings = {
 
   // ---- love story -----------------------------------------------------
   storyHeading: { kh: 'រឿងរ៉ាវរបស់យើង', en: 'Our story' },
+  storyKicker: { kh: 'ពីថ្ងៃដំបូង ដល់ថ្ងៃនេះ', en: 'From the first day to this one' },
 
   // ---- candlelight ----------------------------------------------------
+  candleHeading: { kh: 'ពន្លឺទៀន', en: 'Candlelight' },
   candleHint: { kh: 'ប៉ះលើទឹក', en: 'Touch the water' },
 
   // ---- gallery --------------------------------------------------------
@@ -90,6 +92,19 @@ export const strings = {
 } as const
 
 export type StringKey = keyof typeof strings
+
+/**
+ * Love-story captions. PLACEHOLDER COPY — these are the only words on the
+ * site that were not supplied, written generically on purpose. Replace them
+ * with the couple's own lines before going live.
+ */
+export const storyCaptions = [
+  { kh: 'ថ្ងៃដែលយើងជួបគ្នាលើកដំបូង', en: 'The day we first met' },
+  { kh: 'ស្នាមញញឹមដែលមិនអាចភ្លេចបាន', en: 'A smile neither of us could forget' },
+  { kh: 'រាល់ថ្ងៃ យើងដើរទន្ទឹមគ្នា', en: 'Every day, walking side by side' },
+  { kh: 'ហើយយើងសន្យាថានឹងនៅជាមួយគ្នា', en: 'And so we promised to stay' },
+  { kh: 'ចាប់ពីថ្ងៃនេះតទៅ ជារៀងរហូត', en: 'From this day on, always' },
+] as const
 
 /** Khmer numerals, for the countdown and anywhere digits appear in Khmer mode. */
 const KH_DIGITS = ['០', '១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩']
