@@ -1,0 +1,66 @@
+/* The logo scales to its container, not the viewport, so the same component
+   works at 34px in the top bar and at 60% of the screen on the cover. */
+.nl {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35em;
+  color: var(--sand);
+}
+
+.nl__markwrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.nl__mark {
+  width: 100%;
+  height: auto;
+  /* Inherit, so a parent can recolour the mark — sand on the dark cover,
+     olive on the cream card. Setting the colour here would win over the
+     parent and leave the card's monogram almost invisible. */
+  color: inherit;
+  filter: drop-shadow(0 1px 3px rgb(20 26 6 / 0.28));
+}
+
+/* on a dark ground the mark gets the extra foil highlight */
+.nl--on-dark .nl__mark {
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.18)) drop-shadow(0 2px 6px rgb(20 26 6 / 0.35));
+}
+
+.nl__crest {
+  width: 22cqi;
+  min-width: 26px;
+  max-width: 76px;
+  height: auto;
+}
+
+.nl__butterfly {
+  position: absolute;
+  width: 15cqi;
+  min-width: 18px;
+  max-width: 54px;
+  height: auto;
+  right: -2cqi;
+  top: -6cqi;
+  pointer-events: none;
+}
+
+/* bare mark for the top bar */
+.nl--mark {
+  gap: 0;
+}
+.nl--mark .nl__mark {
+  filter: none;
+}
+
+/* The crest and butterfly are painted with the shared gold foil gradient,
+   which disappears on a cream ground. Darkening them to a bronze is the
+   one way to recolour a gradient fill without forking the SVG. */
+.nl--on-light .nl__crest,
+.nl--on-light .nl__butterfly {
+  filter: brightness(0.5) saturate(2.1);
+}

@@ -1,0 +1,353 @@
+.env-screen {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-items: center;
+  justify-items: center;
+  padding: clamp(1rem, 5svh, 3rem) var(--gutter);
+  gap: clamp(0.75rem, 3svh, 2rem);
+  overflow: hidden;
+  background: var(--olive-ink);
+}
+
+/* ---- background photo --------------------------------------------- */
+.env-bg {
+  position: absolute;
+  inset: -4%;
+  z-index: 0;
+}
+.env-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* The blur lives here, on a sibling of the 3D stage, never on an ancestor
+     of it — a filter on a 3D parent flattens preserve-3d. */
+  filter: blur(18px) saturate(0.72) brightness(0.42);
+  transform: scale(1.08);
+}
+.env-bg__wash {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(130% 80% at 50% 38%, rgb(20 26 6 / 0.25) 0%, rgb(20 26 6 / 0.78) 68%, rgb(20 26 6 / 0.94) 100%),
+    linear-gradient(180deg, rgb(20 26 6 / 0.55), rgb(20 26 6 / 0.3) 40%, rgb(20 26 6 / 0.8));
+}
+
+.env-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* ---- title --------------------------------------------------------- */
+.env-title {
+  position: relative;
+  z-index: 3;
+  margin: 0;
+  text-align: center;
+  font-size: clamp(1.05rem, 5.4vw, 1.9rem);
+  color: var(--sand);
+  /* Moul has tall superscript marks; give them room. */
+  padding-block: 0.3em 0.2em;
+  text-shadow: 0 2px 14px rgb(20 26 6 / 0.7);
+  max-width: 18ch;
+}
+
+/* ---- 3D stage ------------------------------------------------------ */
+.env-stage {
+  position: relative;
+  z-index: 3;
+  perspective: 1400px;
+  perspective-origin: 50% 42%;
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.env-tilt {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* The envelope itself. 88% of the phone's width, capped so it never
+   dominates a desktop screen. */
+.env-body {
+  position: relative;
+  display: block;
+  width: min(88vw, 42svh, 360px);
+  aspect-ratio: 72 / 100;
+  transform-style: preserve-3d;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.env-back,
+.env-card,
+.env-pocket,
+.env-flap,
+.env-flapshadow {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+/* ---- back panel ----------------------------------------------------
+   Inside a preserve-3d context the browser depth-sorts by translateZ and
+   ignores z-index between siblings, so every layer gets an explicit Z
+   step as well as a z-index. */
+.env-back {
+  z-index: 1;
+  background-color: var(--olive-paper);
+  border-radius: var(--rad);
+  box-shadow: var(--sh-card);
+  transform: translateZ(0px);
+}
+
+/* ---- the card inside ----------------------------------------------- */
+.env-card {
+  z-index: 2;
+  inset: auto;
+  top: 4%;
+  left: 5%;
+  width: 90%;
+  height: 92%;
+  background-color: #faf6e2;
+  border-radius: var(--rad);
+  /* a foil hairline, so the card reads as a card the moment it clears the
+     flap rather than as another sheet of cream */
+  box-shadow:
+    inset 0 0 0 1px rgb(208 189 136 / 0.55),
+    0 2px 4px rgb(20 26 6 / 0.28),
+    0 14px 30px rgb(20 26 6 / 0.4);
+  transform: translateZ(0.5px);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.env-card__inner {
+  opacity: 0;
+  width: 72%;
+  color: var(--olive-700);
+}
+
+.env-card__logo {
+  /* deep olive on cream — the card is the one light surface in the piece */
+  color: var(--olive-800);
+}
+
+/* ---- front pocket: three folded panels ----------------------------- */
+.env-pocket {
+  z-index: 3;
+  transform: translateZ(1px);
+  pointer-events: none;
+}
+
+.env-panel {
+  position: absolute;
+  inset: 0;
+  background-color: var(--olive-paper);
+}
+
+/* Each folded panel catches the light differently — that difference is the
+   only thing that makes the folds read as paper rather than as one flat
+   rectangle, so it has to be clearly visible, not subtle. */
+/* The three panels meet at 36% — high enough that the uncovered "throat"
+   between them stays behind the flap's shallowest scallop point (82% of a
+   46%-tall flap = 37.7%). Let the apex drop any lower and the cream card
+   shows through the gap above the seal. */
+.env-panel--l {
+  clip-path: polygon(0 0, 50.4% 36%, 0 100%);
+  background-image: linear-gradient(100deg, rgb(255 255 255 / 0.14), rgb(0 0 0 / 0.1) 74%);
+}
+.env-panel--r {
+  clip-path: polygon(100% 0, 49.6% 36%, 100% 100%);
+  background-image: linear-gradient(260deg, rgb(255 255 255 / 0.04), rgb(0 0 0 / 0.2) 74%);
+}
+/* the bottom panel folds up last, so it sits over the other two */
+.env-panel--b {
+  clip-path: polygon(0 101%, 50% 34%, 100% 101%);
+  background-image: linear-gradient(8deg, rgb(255 255 255 / 0.1), rgb(0 0 0 / 0.13) 78%);
+}
+
+/* A soft shadow following the bottom panel's two fold edges. Drawn with
+   the same 34% apex as the panel so it sits exactly on the seam. */
+.env-pocket::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgb(20 26 6 / 0.22);
+  clip-path: polygon(0 103%, 50% 36%, 100% 103%, 100% 101%, 50% 34%, 0 101%);
+  filter: blur(2px);
+}
+
+/* ---- shadow the closed flap casts onto the pocket ------------------ */
+/* Sits just below the scalloped edge, where a closed flap would actually
+   throw its shadow — behind the flap it would simply be covered up. */
+.env-flapshadow {
+  z-index: 4;
+  inset: auto;
+  top: 38%;
+  left: 0;
+  width: 100%;
+  height: 26%;
+  transform: translateZ(1.5px);
+  transform-origin: top center;
+  background: linear-gradient(to bottom, rgb(20 26 6 / 0.34) 0%, rgb(20 26 6 / 0.16) 44%, transparent 100%);
+  pointer-events: none;
+}
+
+/* ---- the flap ------------------------------------------------------ */
+.env-flap {
+  z-index: 5;
+  height: 46%;
+  bottom: auto;
+  transform: translateZ(2px);
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.env-flap__face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  clip-path: url(#flap-scallop);
+}
+
+.env-flap__front {
+  background-color: var(--olive-paper);
+  /* a touch lighter than the pocket beneath, so the scalloped silhouette
+     is legible even before anything moves */
+  background-image: linear-gradient(176deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.02) 72%, rgb(0 0 0 / 0.06));
+  display: grid;
+  grid-template-rows: 1fr auto;
+  place-items: center;
+  padding: 11% 16% 16%;
+  gap: 4%;
+}
+
+.env-flap__logo {
+  width: 54%;
+  color: var(--sand);
+  opacity: 0.92;
+}
+
+.env-flap__rule {
+  width: 62%;
+  height: auto;
+  opacity: 0.85;
+}
+
+.env-flap__back {
+  transform: rotateY(180deg);
+  /* deliberately duller and greener than the card — when the flap folds
+     back the two cream surfaces sit side by side and must not merge */
+  background-color: #cfd0ae;
+  background-image: linear-gradient(176deg, rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.08));
+}
+
+/* ---- wax seal ------------------------------------------------------ */
+.seal.env-seal {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 40%;
+  width: 30%;
+  margin-left: -15%;
+  display: block;
+  /* highest Z in the stack — depth sorting, not z-index, is what decides
+     this inside preserve-3d */
+  transform: translateZ(3px);
+  transform-style: preserve-3d;
+  will-change: transform;
+  pointer-events: none;
+}
+.seal.env-seal svg {
+  width: 100%;
+  height: auto;
+}
+
+.env-seal__shadow {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 42%;
+  width: 26%;
+  transform: translateZ(2.5px);
+  aspect-ratio: 1;
+  margin-left: -13%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(20 26 6 / 0.55), transparent 68%);
+  filter: blur(5px);
+  pointer-events: none;
+}
+
+/* ---- hint + fade --------------------------------------------------- */
+.env-hint {
+  position: relative;
+  z-index: 3;
+  margin: 0;
+  font-size: clamp(0.78rem, 3.4vw, 0.95rem);
+  color: var(--sage-light);
+  letter-spacing: normal;
+  padding-block: 0.3em 0.2em;
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .env-hint {
+    animation: hint-breathe 2.8s ease-in-out infinite;
+  }
+  /* A running CSS animation beats an inline style in the cascade, so GSAP
+     cannot fade this out until the animation itself is gone. */
+  .env-hint.is-going {
+    animation: none;
+  }
+}
+@keyframes hint-breathe {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+.env-fade {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  background: var(--olive-ink);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---- landscape phones ---------------------------------------------- */
+@media (orientation: landscape) and (max-height: 520px) {
+  .env-screen {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    gap: 0.5rem 2rem;
+    align-content: center;
+  }
+  .env-title {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: end;
+  }
+  .env-hint {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+  }
+  .env-stage {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    width: auto;
+  }
+  .env-body {
+    width: min(42vw, 74svh * 0.72, 260px);
+  }
+}

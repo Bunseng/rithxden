@@ -1,0 +1,18 @@
+/* Tileable paper. Fine grain + faint fibres, very low contrast — the
+   textures ship 512x512 and tile at 320px so the grain reads at phone DPR
+   without turning into visible wallpaper. */
+
+.paper-olive {
+  background-image: url('../assets/textures/paper-olive.webp');
+  background-blend-mode: multiply;
+}
+
+.paper-cream {
+  background-image: url('../assets/textures/paper-cream.webp');
+  background-blend-mode: multiply;
+}
+
+.paper-lining {
+  background-image: url('../assets/textures/paper-lining.webp');
+  background-blend-mode: multiply;
+}
