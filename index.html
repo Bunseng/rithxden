@@ -12,13 +12,14 @@
     />
 
     <!-- Link preview. og:image must be an absolute URL or Telegram and
-         Messenger silently drop it. -->
+         Messenger silently drop it; %OG_ORIGIN% is filled in at build time
+         from VITE_SITE_URL / VERCEL_URL (see vite.config.ts). -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="km_KH" />
     <meta property="og:title" content="សិរីមង្គលអាពាហ៍ពិពាហ៍ · Thearith &amp; Sreyden" />
     <meta property="og:description" content="ថ្ងៃព្រហស្បតិ៍ ទី២១ ខែមករា ឆ្នាំ២០២៧" />
-    <meta property="og:url" content="https://rith-den.vercel.app/" />
-    <meta property="og:image" content="https://rith-den.vercel.app/og.jpg" />
+    <meta property="og:url" content="%OG_ORIGIN%/" />
+    <meta property="og:image" content="%OG_ORIGIN%/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />

@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "photos": "node scripts/build-photos.mjs",
     "qa": "node scripts/qa-shots.mjs",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "og": "node scripts/build-og.mjs"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.0",

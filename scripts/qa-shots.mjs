@@ -9,11 +9,32 @@
  * means the vowel marks are being clipped).
  */
 import { chromium, devices } from '@playwright/test'
+import { spawn } from 'node:child_process'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
-const BASE = process.argv[2] ?? 'http://localhost:5199'
-const OUT = path.resolve(import.meta.dirname, '../qa-shots')
+const ROOT = path.resolve(import.meta.dirname, '..')
+const OUT = path.join(ROOT, 'qa-shots')
+const PORT = 5234
+
+/** Starts its own dev server unless a base URL is passed, so a run never
+ *  depends on one already being up. */
+function startVite() {
+  const proc = spawn('npx', ['vite', '--port', String(PORT), '--strictPort'], {
+    cwd: ROOT,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  })
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('vite did not start in 60s')), 60_000)
+    proc.stdout.on('data', (b) => {
+      if (/Local:\s+http/.test(String(b))) {
+        clearTimeout(timer)
+        resolve(proc)
+      }
+    })
+    proc.on('error', reject)
+  })
+}
 
 const VIEWPORTS = [
   { name: '320x568', width: 320, height: 568, mobile: true },
@@ -73,6 +94,11 @@ const SECTIONS = ['invitation', 'save-the-date', 'gallery', 'colours-venue', 'pr
 async function run() {
   await rm(OUT, { recursive: true, force: true })
   await mkdir(OUT, { recursive: true })
+
+  const given = process.argv[2]
+  const server = given ? null : await startVite()
+  const BASE = given ?? `http://localhost:${PORT}`
+
   const browser = await chromium.launch()
 
   for (const vp of VIEWPORTS) {
@@ -196,6 +222,7 @@ async function run() {
   }
 
   await browser.close()
+  server?.kill()
 
   const report = problems.length
     ? `${problems.length} problem(s):\n` + problems.map((p) => `  - ${p}`).join('\n')

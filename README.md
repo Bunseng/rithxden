@@ -15,6 +15,7 @@ section for section: the same layout values, assets, palette and motion.
 | `npm run dev` | dev server on :5199 |
 | `npm run build` | production build |
 | `npm run photos` | re-encode `assets-src/photos/` to WebP (640/1280/2000), strip GPS/EXIF, regenerate `src/data/gallery.ts` |
+| `npm run og` | re-render the link-preview thumbnail (`public/og.jpg`) from `OgCard` |
 | `npm run qa` | Playwright screenshots at 320×568, 390×844, 740×360, 1280×800 + layout assertions → `qa-shots/` |
 | `npm run lint` / `npm run typecheck` | oxlint / tsc |
 
@@ -41,6 +42,19 @@ element created after the tap is blocked by the autoplay policy.
    `npm run photos`.
 2. **A higher-resolution hand-drawn map** if you have one — the supplied
    artwork is 290px wide, so it is a little soft on a high-DPI screen.
+
+## Link preview
+
+`public/og.jpg` is a screenshot of `src/components/OgCard.tsx` taken at
+1200x630 — a real page rather than text drawn into an image, because Khmer
+set inside SVG `<text>` puts its vowel signs and subscripts in the wrong
+place. Run `npm run og` after changing the names or the card.
+
+`og:image` **must** be an absolute URL or Telegram and Messenger drop the
+thumbnail without saying why. `%OG_ORIGIN%` in `index.html` is filled in at
+build time from `VITE_SITE_URL`, else Vercel's own `VERCEL_URL`, so the
+preview works on whatever domain the deployment lands on. Set
+`VITE_SITE_URL` to pin a custom domain.
 
 ## Fonts
 

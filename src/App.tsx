@@ -7,10 +7,14 @@ import { ColoursVenue } from './components/ColoursVenue'
 import { Programme } from './components/Programme'
 import { ThankYou } from './components/ThankYou'
 import { GiftQr } from './components/GiftQr'
+import { OgCard } from './components/OgCard'
 import { useMotion } from './motion/useMotion'
 import { MusicProvider } from './motion/MusicProvider'
 import olive from './assets/site/olive.webp'
 import './styles/global.css'
+
+/** /?og=1 renders only the link-preview card, for scripts/build-og.mjs. */
+const isOgCard = typeof location !== 'undefined' && new URLSearchParams(location.search).has('og')
 
 function Shell() {
   const [opened, setOpened] = useState(false)
@@ -18,6 +22,8 @@ function Shell() {
   // Re-run the whole motion pass once the invitation mounts: an
   // IntersectionObserver never fires for elements created after it.
   useMotion([opened])
+
+  if (isOgCard) return <OgCard />
 
   if (!opened) {
     return (
