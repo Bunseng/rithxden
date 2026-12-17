@@ -1,0 +1,162 @@
+import { useEffect } from 'react'
+
+/**
+ * The site's motion system, ported from its inline script.
+ *
+ * Everything runs on the Web Animations API rather than a library: the
+ * reveals are one-shot and driven by an IntersectionObserver, the ambient
+ * loops (butterflies, floating logos, swaying garlands) run forever.
+ *
+ * `deps` re-runs the whole pass — needed because the invitation only mounts
+ * after the cover is opened, and an IntersectionObserver never fires for
+ * elements that did not exist when it was created.
+ */
+
+const OFFSETS: Record<string, string> = {
+  up: 'translateY(32px)',
+  left: 'translateX(-40px)',
+  right: 'translateX(40px)',
+  zoom: 'scale(0.9)',
+  fade: 'translateY(0)',
+}
+
+export function useMotion(deps: unknown[] = []) {
+  useEffect(() => {
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    let io: IntersectionObserver | null = null
+    let anims: Animation[] = []
+
+    const base = (el: HTMLElement) => (el.dataset.base ? el.dataset.base + ' ' : '')
+
+    const loop = (el: Element, frames: Keyframe[], opts: KeyframeAnimationOptions) => {
+      anims.push(el.animate(frames, { iterations: Infinity, easing: 'ease-in-out', ...opts }))
+    }
+
+    const start = () => {
+      if (!document.body.animate) return
+      anims = []
+
+      if ('IntersectionObserver' in window) {
+        io = new IntersectionObserver(
+          (entries) => {
+            for (const en of entries) {
+              if (!en.isIntersecting) continue
+              const el = en.target as HTMLElement
+              io?.unobserve(el)
+              const b = base(el)
+              el.animate(
+                [
+                  { opacity: 0, transform: b + (OFFSETS[el.dataset.reveal ?? 'up'] || OFFSETS.up), filter: 'blur(4px)' },
+                  { opacity: 1, transform: b + 'none', filter: 'blur(0)' },
+                ],
+                {
+                  duration: 900,
+                  delay: +(el.dataset.delay || 0),
+                  easing: 'cubic-bezier(.2,.7,.2,1)',
+                  fill: 'backwards',
+                },
+              )
+            }
+          },
+          { threshold: 0 },
+        )
+        document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => io?.observe(el))
+      }
+
+      // butterfly wings
+      document.querySelectorAll('[data-flutter]').forEach((el, i) =>
+        loop(el, [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0.3)' }, { transform: 'scaleX(1)' }], {
+          duration: 340 + (i % 3) * 70,
+        }),
+      )
+
+      // butterflies wandering across the section
+      document.querySelectorAll<HTMLElement>('[data-drift]').forEach((el, i) => {
+        const dx = +(el.dataset.dx || 60)
+        const dy = +(el.dataset.dy || -40)
+        loop(
+          el,
+          [
+            { transform: 'translate(0px, 0px) rotate(-10deg)' },
+            { transform: `translate(${dx * 0.5}px, ${dy}px) rotate(8deg)` },
+            { transform: `translate(${dx}px, ${dy * 0.3}px) rotate(-6deg)` },
+            { transform: `translate(${dx * 0.4}px, ${-dy * 0.6}px) rotate(10deg)` },
+            { transform: 'translate(0px, 0px) rotate(-10deg)' },
+          ],
+          { duration: 9000 + i * 1700 },
+        )
+      })
+
+      document.querySelectorAll<HTMLElement>('[data-float]').forEach((el) =>
+        loop(
+          el,
+          [
+            { transform: base(el) + 'translateY(0)' },
+            { transform: base(el) + 'translateY(-7px)' },
+            { transform: base(el) + 'translateY(0)' },
+          ],
+          { duration: 4200 },
+        ),
+      )
+
+      document.querySelectorAll<HTMLElement>('[data-sway]').forEach((el) => {
+        el.style.transformOrigin = '50% 0'
+        loop(
+          el,
+          [
+            { transform: base(el) + 'rotate(-0.8deg)' },
+            { transform: base(el) + 'rotate(0.8deg)' },
+            { transform: base(el) + 'rotate(-0.8deg)' },
+          ],
+          { duration: 6500 },
+        )
+      })
+
+      document.querySelectorAll<HTMLElement>('[data-pulse]').forEach((el) =>
+        loop(
+          el,
+          [
+            { transform: base(el) + 'scale(1)' },
+            { transform: base(el) + 'scale(1.14)', offset: 0.15 },
+            { transform: base(el) + 'scale(1)', offset: 0.3 },
+            { transform: base(el) + 'scale(1.08)', offset: 0.45 },
+            { transform: base(el) + 'scale(1)', offset: 0.6 },
+            { transform: base(el) + 'scale(1)' },
+          ],
+          { duration: 1800 },
+        ),
+      )
+
+      document.querySelectorAll('[data-glow]').forEach((el) =>
+        loop(
+          el,
+          [
+            { boxShadow: '0 0 0 0 rgba(253, 255, 202, 0.55)' },
+            { boxShadow: '0 0 0 10px rgba(253, 255, 202, 0)' },
+          ],
+          { duration: 2400, easing: 'ease-out' },
+        ),
+      )
+    }
+
+    const stop = () => {
+      io?.disconnect()
+      io = null
+      document.getAnimations?.().forEach((a) => a.cancel())
+      anims = []
+    }
+
+    const apply = () => {
+      stop()
+      if (!mq?.matches) start()
+    }
+
+    apply()
+    mq?.addEventListener('change', apply)
+    return () => {
+      mq?.removeEventListener('change', apply)
+      stop()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps)
+}

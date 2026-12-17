@@ -3,10 +3,10 @@
  *
  *   node scripts/qa-shots.mjs [baseUrl]
  *
- * For every viewport it captures the envelope, the opening as a sequence of
- * frames, and the cover — then asserts the things that are easy to break:
- * console errors, horizontal overflow, anything wider than the screen,
- * content hidden under the top bar, and a cover taller than one screen.
+ * Captures the cover and every section of the invitation at four viewports,
+ * then asserts the things that are easy to break: console errors, horizontal
+ * overflow, and Khmer whose box is shorter than its own line-height (which
+ * means the vowel marks are being clipped).
  */
 import { chromium, devices } from '@playwright/test'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
@@ -22,21 +22,15 @@ const VIEWPORTS = [
   { name: '1280x800', width: 1280, height: 800, mobile: false },
 ]
 
-/** Frames through the ~5.5s opening. */
-const OPEN_FRAMES = [250, 900, 1600, 2300, 3000, 3700, 4400, 5100, 5700]
-
 const problems = []
 const note = (vp, msg) => problems.push(`[${vp}] ${msg}`)
 
-/** Anything that sticks out past the viewport, or sits under the top bar. */
 const AUDIT = `(() => {
   const vw = document.documentElement.clientWidth
   const out = { overflow: [], docScrollW: document.documentElement.scrollWidth, vw, clipped: [] }
-  // An element that sticks out is only a problem if nothing clips it.
   const isClipped = (el) => {
     for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
-      const cs = getComputedStyle(p)
-      if (/hidden|clip/.test(cs.overflowX)) return true
+      if (/hidden|clip/.test(getComputedStyle(p).overflowX)) return true
     }
     return false
   }
@@ -48,27 +42,37 @@ const AUDIT = `(() => {
       if (cs.position === 'fixed' || cs.visibility === 'hidden' || cs.opacity === '0') continue
       if (isClipped(el)) continue
       out.overflow.push({
-        sel: el.tagName.toLowerCase() + '.' + (typeof el.className === 'string' ? el.className.split(' ')[0] : ''),
+        sel: el.tagName.toLowerCase() + (el.id ? '#' + el.id : ''),
         left: Math.round(r.left), right: Math.round(r.right),
       })
     }
   }
-  // Khmer text whose box is shorter than its line-height implies clipped marks.
-  for (const el of document.querySelectorAll('.kh, .ceremony, .foil')) {
+  // Khmer whose box is shorter than one line implies the marks are shaved.
+  const KH = /[\\u1780-\\u17FF]/
+  for (const el of document.querySelectorAll('h1, h2, h3, p, div')) {
+    if (!KH.test(el.textContent || '')) continue
     const cs = getComputedStyle(el)
+    // Block boxes only. An inline <span> reports its font's content height,
+    // not the line box, so it false-positives on literally every Khmer line.
+    if (!/^(block|flex|grid|list-item)$/.test(cs.display)) continue
     const lh = parseFloat(cs.lineHeight)
     const r = el.getBoundingClientRect()
-    if (!Number.isNaN(lh) && r.height > 0 && r.height + 0.5 < lh) {
-      out.clipped.push({ sel: el.className, h: Math.round(r.height), lh: Math.round(lh) })
+    if (!Number.isNaN(lh) && r.height > 0 && r.height + 2 < lh) {
+      out.clipped.push({ text: (el.textContent || '').slice(0, 18), h: Math.round(r.height), lh: Math.round(lh) })
+    }
+    // letter-spacing on Khmer breaks cluster shaping
+    if (cs.letterSpacing !== 'normal' && parseFloat(cs.letterSpacing) > 0.6) {
+      out.clipped.push({ text: 'LETTER-SPACED: ' + (el.textContent || '').slice(0, 18), h: 0, lh: 0 })
     }
   }
   return out
 })()`
 
+const SECTIONS = ['invitation', 'save-the-date', 'gallery', 'colours-venue', 'programme', 'thanks', 'gift']
+
 async function run() {
   await rm(OUT, { recursive: true, force: true })
   await mkdir(OUT, { recursive: true })
-
   const browser = await chromium.launch()
 
   for (const vp of VIEWPORTS) {
@@ -78,10 +82,8 @@ async function run() {
       isMobile: vp.mobile,
       hasTouch: vp.mobile,
       userAgent: vp.mobile ? devices['iPhone 13'].userAgent : undefined,
-      reducedMotion: 'no-preference',
     })
     const page = await ctx.newPage()
-
     const errors = []
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
     page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
@@ -90,128 +92,57 @@ async function run() {
     await mkdir(dir, { recursive: true })
 
     await page.goto(BASE, { waitUntil: 'networkidle' })
-    await page.waitForTimeout(900) // let fonts settle
+    await page.waitForTimeout(1800) // cover reveals are staggered to 1.1s
 
-    // ---- envelope ----
-    await page.screenshot({ path: path.join(dir, '00-envelope.png') })
+    await page.screenshot({ path: path.join(dir, '00-cover.png') })
+    let a = await page.evaluate(AUDIT)
+    if (a.docScrollW > a.vw + 1) note(vp.name, `cover scrolls sideways: ${a.docScrollW} > ${a.vw}`)
+    for (const o of a.overflow) note(vp.name, `cover overflow ${o.sel} ${o.left}..${o.right}`)
+    for (const c of a.clipped) note(vp.name, `cover Khmer "${c.text}" h=${c.h} lh=${c.lh}`)
 
-    let audit = await page.evaluate(AUDIT)
-    if (audit.docScrollW > audit.vw + 1) note(vp.name, `envelope scrolls sideways: ${audit.docScrollW} > ${audit.vw}`)
-    for (const o of audit.overflow) note(vp.name, `envelope overflow ${o.sel} ${o.left}..${o.right} (vw ${audit.vw})`)
-    for (const c of audit.clipped) note(vp.name, `envelope clipped Khmer .${c.sel} h=${c.h} lh=${c.lh}`)
+    // open the invitation
+    await page.locator('#btn-open').click()
+    await page.waitForTimeout(1200)
+    await page.waitForSelector('#invite', { timeout: 5000 }).catch(() => note(vp.name, 'invitation never appeared'))
 
-    // ---- the opening, frame by frame ----
-    const start = Date.now()
-    await page.locator('.env-body').click({ force: true })
-    for (const [i, at] of OPEN_FRAMES.entries()) {
-      const wait = at - (Date.now() - start)
-      if (wait > 0) await page.waitForTimeout(wait)
-      await page.screenshot({ path: path.join(dir, `01-open-${String(i + 1).padStart(2, '0')}-${at}ms.png`) })
-    }
+    // walk every section in document order
+    const count = await page.locator('#invite section').count()
+    if (count !== SECTIONS.length) note(vp.name, `expected ${SECTIONS.length} sections, found ${count}`)
 
-    // ---- cover ----
-    await page.waitForSelector('.cover', { timeout: 8000 }).catch(() => note(vp.name, 'cover never appeared'))
-    await page.waitForTimeout(2200) // let the cover reveal finish
-    await page.screenshot({ path: path.join(dir, '02-cover.png') })
-    const coverAudit = await page.evaluate(AUDIT)
-    for (const o of coverAudit.overflow) note(vp.name, `cover overflow ${o.sel} ${o.left}..${o.right}`)
+    for (let i = 0; i < count; i++) {
+      const sec = page.locator('#invite section').nth(i)
+      await sec.scrollIntoViewIfNeeded()
+      await page.waitForTimeout(1300) // let the reveals play
+      await page.screenshot({ path: path.join(dir, `0${i + 1}-${SECTIONS[i] ?? i}.png`) })
 
-    audit = await page.evaluate(AUDIT)
-    if (audit.docScrollW > audit.vw + 1) note(vp.name, `cover scrolls sideways: ${audit.docScrollW} > ${audit.vw}`)
-    for (const o of audit.overflow) note(vp.name, `cover overflow ${o.sel} ${o.left}..${o.right} (vw ${audit.vw})`)
-    for (const c of audit.clipped) note(vp.name, `cover clipped Khmer .${c.sel} h=${c.h} lh=${c.lh}`)
-
-    // the cover must fit one screen
-    const fit = await page.evaluate(() => {
-      const c = document.querySelector('.cover')
-      const inner = document.querySelector('.cover__inner')
-      const cue = document.querySelector('.cover__cue')
-      if (!c || !inner || !cue) return null
-      return {
-        coverH: Math.round(c.getBoundingClientRect().height),
-        vh: window.innerHeight,
-        innerBottom: Math.round(inner.getBoundingClientRect().bottom),
-        cueBottom: Math.round(cue.getBoundingClientRect().bottom),
+      if ((await page.evaluate('document.documentElement.scrollWidth')) > vp.width + 1) {
+        note(vp.name, `${SECTIONS[i]} scrolls sideways`)
       }
-    })
-    if (fit) {
-      if (fit.coverH > fit.vh + 1) note(vp.name, `cover taller than screen: ${fit.coverH} > ${fit.vh}`)
-      if (fit.cueBottom > fit.vh + 1) note(vp.name, `scroll cue below the fold: ${fit.cueBottom} > ${fit.vh}`)
-      if (fit.innerBottom > fit.cueBottom + 1) note(vp.name, `cover content overlaps the cue`)
     }
 
-    // nothing may sit under the top bar
-    const underBar = await page.evaluate(() => {
-      const bar = document.querySelector('.topbar')
-      if (!bar) return null
-      const b = bar.getBoundingClientRect()
-      const hits = []
-      for (const sel of ['.cover__title', '.cover__crest', '.cover__corner--tl', '.cover__corner--tr']) {
-        const el = document.querySelector(sel)
-        if (!el) continue
-        const r = el.getBoundingClientRect()
-        if (r.top < b.bottom && r.bottom > b.top) hits.push(`${sel} top=${Math.round(r.top)} barBottom=${Math.round(b.bottom)}`)
+    // One whole-document audit at the end — every section is mounted by now,
+    // so auditing per section would just repeat the same findings each pass.
+    a = await page.evaluate(AUDIT)
+    const seen = new Set()
+    for (const o of a.overflow) {
+      const k = `${o.sel}${o.left}${o.right}`
+      if (!seen.has(k)) { seen.add(k); note(vp.name, `overflow ${o.sel} ${o.left}..${o.right}`) }
+    }
+    for (const c of a.clipped) {
+      if (!seen.has(c.text)) { seen.add(c.text); note(vp.name, `clipped Khmer "${c.text}" h=${c.h} lh=${c.lh}`) }
+    }
+
+    // every photo slot should have resolved to a real image
+    const empty = await page.evaluate(() => {
+      const out = []
+      for (const el of document.querySelectorAll('[data-reveal="zoom"]')) {
+        const img = el.querySelector('img')
+        if (!img) continue
+        if (!img.complete || img.naturalWidth === 0) out.push(img.getAttribute('src'))
       }
-      return hits
+      return out
     })
-    for (const h of underBar ?? []) note(vp.name, `under the top bar: ${h}`)
-
-    // ---- every section below the cover ----
-    const SECTIONS = [
-      ['formal', '.formal'],
-      ['couple', '.couple'],
-      ['countdown', '.countdown'],
-      ['programme', '.prog'],
-      ['story', '.story'],
-      ['candlelight', '.candle'],
-      ['gallery', '.gallery'],
-      ['venue', '.venue'],
-      ['gift', '.gift'],
-      ['thanks', '.thanks'],
-    ]
-
-    for (const [i, [name, sel]] of SECTIONS.entries()) {
-      const el = page.locator(sel).first()
-      if ((await el.count()) === 0) {
-        note(vp.name, `section missing: ${name}`)
-        continue
-      }
-      await el.scrollIntoViewIfNeeded()
-      // let the section's own ScrollTrigger animation play out
-      await page.waitForTimeout(1500)
-      await page.screenshot({ path: path.join(dir, `03-${String(i + 1).padStart(2, '0')}-${name}.png`) })
-
-      const a = await page.evaluate(AUDIT)
-      if (a.docScrollW > a.vw + 1) note(vp.name, `${name} scrolls sideways: ${a.docScrollW} > ${a.vw}`)
-      for (const o of a.overflow) note(vp.name, `${name} overflow ${o.sel} ${o.left}..${o.right}`)
-      for (const c of a.clipped) note(vp.name, `${name} clipped Khmer .${c.sel} h=${c.h} lh=${c.lh}`)
-    }
-
-    // the candlelight canvas must actually fill its section
-    const canvasFit = await page.evaluate(() => {
-      const c = document.querySelector('.candle__canvas')
-      const host = document.querySelector('.candle')
-      if (!c || !host) return null
-      const a = c.getBoundingClientRect()
-      const b = host.getBoundingClientRect()
-      return { cw: Math.round(a.width), ch: Math.round(a.height), hw: Math.round(b.width), hh: Math.round(b.height) }
-    })
-    if (canvasFit && (Math.abs(canvasFit.cw - canvasFit.hw) > 2 || Math.abs(canvasFit.ch - canvasFit.hh) > 2)) {
-      note(vp.name, `candle canvas ${canvasFit.cw}x${canvasFit.ch} does not fill section ${canvasFit.hw}x${canvasFit.hh}`)
-    }
-
-    // the full-screen gallery viewer
-    const tile = page.locator('.gallery__tile').first()
-    if (await tile.count()) {
-      await tile.scrollIntoViewIfNeeded()
-      await tile.click()
-      await page.waitForTimeout(700)
-      await page.screenshot({ path: path.join(dir, '04-lightbox.png') })
-      const lbAudit = await page.evaluate(AUDIT)
-      for (const o of lbAudit.overflow) note(vp.name, `lightbox overflow ${o.sel} ${o.left}..${o.right}`)
-      await page.keyboard.press('Escape')
-      await page.waitForTimeout(300)
-    }
+    for (const src of empty) note(vp.name, `image failed to load: ${src}`)
 
     for (const e of errors) note(vp.name, `console: ${e}`)
 

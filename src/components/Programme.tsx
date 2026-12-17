@@ -1,92 +1,109 @@
-import { useRef } from 'react'
-import gsap from 'gsap'
-import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin'
-import { RiteIcon } from './RiteIcon'
-import { useApp } from '../hooks/useAppState'
-import { useReveal } from '../hooks/useReveal'
-import { programme } from '../data/wedding'
-import './Programme.css'
+import { Lines, MapButton, PictureSlot, TitleBanner } from './bits'
+import { programme, venue, words } from '../data/wedding'
+import paper from '../assets/site/paper.webp'
 
-gsap.registerPlugin(DrawSVGPlugin)
+import pAb13 from '../assets/site/p_ab13.svg'
+import pJumNun from '../assets/site/p_jum_nun.svg'
+import pRings from '../assets/site/p_rings.svg'
+import pMonk from '../assets/site/p_monk.svg'
+import pHairCut from '../assets/site/p_hair_cut.svg'
+import pLunch from '../assets/site/p_lunch.svg'
+import pDinner from '../assets/site/p_dinner.svg'
 
-/**
- * The programme. Signature moment: a gold thread draws itself down the page
- * as you scroll, and each rite's icon draws on and lights up as the thread
- * reaches it.
- */
+const ICONS: Record<string, string> = {
+  p_ab13: pAb13,
+  p_jum_nun: pJumNun,
+  p_rings: pRings,
+  p_monk: pMonk,
+  p_hair_cut: pHairCut,
+  p_lunch: pLunch,
+  p_dinner: pDinner,
+}
+
 export function Programme() {
-  const { t, lang } = useApp()
-  const root = useRef<HTMLElement>(null)
-
-  useReveal(root, {
-    selector: '.sec__head [data-rise]',
-    build: ({ root: el }) => {
-      // the thread, scrubbed to scroll position
-      const thread = el.querySelector('.prog__thread-line')
-      if (thread) {
-        gsap.fromTo(
-          thread,
-          { drawSVG: '0%' },
-          {
-            drawSVG: '100%',
-            ease: 'none',
-            scrollTrigger: {
-              trigger: el.querySelector('.prog__list'),
-              start: 'top 72%',
-              end: 'bottom 85%',
-              scrub: 0.6,
-            },
-          },
-        )
-      }
-
-      // each rite draws on as the thread reaches it
-      el.querySelectorAll('.prog__item').forEach((item) => {
-        const paths = item.querySelectorAll('.rite-icon__path')
-        gsap
-          .timeline({ scrollTrigger: { trigger: item, start: 'top 80%' } })
-          .fromTo(paths, { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.8, stagger: 0.09, ease: 'power2.inOut' }, 0)
-          .to(item.querySelector('.prog__node'), { backgroundColor: 'var(--sand)', scale: 1.25, duration: 0.5, ease: 'back.out(2)' }, 0.25)
-          .to(item.querySelector('.prog__icon'), { color: 'var(--sand)', duration: 0.6 }, 0.25)
-          .fromTo(
-            item.querySelectorAll('.prog__time, .prog__title'),
-            { opacity: 0, x: 16 },
-            { opacity: 1, x: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out' },
-            0.1,
-          )
-      })
-    },
-  })
-
   return (
-    <section ref={root} className="sec sec--deep prog">
-      <div className="sec__inner">
-        <div className="sec__head">
-          <h2 className="sec__title sec__title--foil" data-rise>
-            {t('programmeHeading')}
-          </h2>
-          <span className="sec__rule" data-rise />
+    <section
+      style={{
+        position: 'relative',
+        overflow: 'hidden',
+        minHeight: 887,
+        boxSizing: 'border-box',
+        padding: '22px 0 28px',
+        background: '#f4f3ef',
+      }}
+    >
+      <img
+        src={paper}
+        alt=""
+        aria-hidden="true"
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+      />
+
+      <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <TitleBanner frame="dkgold" color="#b39800" fontSize={24}>
+          {words.programmeHeading}
+        </TitleBanner>
+
+        <p data-reveal="up" style={{ margin: '12px 0 0', fontSize: 18, fontWeight: 500, color: '#b39800' }}>
+          {words.dateLine}
+        </p>
+
+        <div
+          style={{
+            width: '100%',
+            marginTop: 18,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 20,
+            textAlign: 'left',
+            boxSizing: 'border-box',
+            paddingLeft: '20.6%',
+          }}
+        >
+          {programme.map((rite) => (
+            <div key={rite.time} data-reveal="left" style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
+              {rite.icon ? (
+                <img
+                  src={ICONS[rite.icon]}
+                  alt=""
+                  aria-hidden="true"
+                  style={{ flex: '0 0 auto', width: 56, height: 56 }}
+                />
+              ) : (
+                // the 10:00 row has no line icon — the original leaves a
+                // bordered slot for a photo the couple supply themselves
+                <PictureSlot
+                  caption="រូប"
+                  src="/photos/icon-1000.png"
+                  fit="contain"
+                  background="transparent"
+                  color="#4d4f3e"
+                  fontSize={11}
+                  style={{
+                    flex: '0 0 auto',
+                    width: 56,
+                    height: 56,
+                    border: '1px solid #4d4f3e',
+                    borderRadius: 8,
+                    boxSizing: 'border-box',
+                  }}
+                />
+              )}
+              <div>
+                <div style={{ fontSize: 16, fontWeight: 500, color: '#556907' }}>{rite.time}</div>
+                <div style={{ fontSize: 18, fontWeight: 500, lineHeight: 1.3, color: '#475900' }}>
+                  <Lines lines={rite.title} />
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
 
-        <ol className="prog__list">
-          {/* the thread lives behind the list, spanning its full height */}
-          <svg className="prog__thread" preserveAspectRatio="none" viewBox="0 0 2 100" aria-hidden="true">
-            <line className="prog__thread-line" x1="1" y1="0" x2="1" y2="100" />
-          </svg>
+        <p data-reveal="up" style={{ margin: '18px 12px 0', fontSize: 20, fontWeight: 500, color: '#475900' }}>
+          {venue.programmeLine}
+        </p>
 
-          {programme.map((rite) => (
-            <li className="prog__item" key={rite.time.en}>
-              <span className="prog__node" aria-hidden="true" />
-              <span className="prog__icon">
-                <RiteIcon icon={rite.icon} />
-              </span>
-              <div className="prog__text">
-                <p className="prog__time kh">{rite.time[lang]}</p>
-                <p className="prog__title kh">{rite.title[lang]}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <MapButton href={venue.mapsUrl} background="#475900" color="#fdffca" />
       </div>
     </section>
   )

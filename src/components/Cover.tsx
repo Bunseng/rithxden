@@ -1,113 +1,187 @@
-import { useEffect, useRef } from 'react'
-import gsap from 'gsap'
-import { NameLogo } from './NameLogo'
-import { CornerElement } from './CornerElement'
-import { useApp, useReducedMotion } from '../hooks/useAppState'
-import { couple, dateTime, venue } from '../data/wedding'
-import { photos, src as photoSrc, srcSet } from '../data/gallery'
-import './Cover.css'
+import { useState } from 'react'
+import { Butterflies, type ButterflySpec } from './Butterfly'
+import { couple, words } from '../data/wedding'
+import olive from '../assets/site/olive.webp'
+import pka from '../assets/site/pka.svg'
+import andSvg from '../assets/site/and.svg'
+import tfCream from '../assets/site/tf_cream.svg'
 
-/**
- * Cover and hero in one screen — not a cover followed by a duplicate hero.
- * Everything must fit inside 100svh at every size, including desktop.
- */
-export function Cover() {
-  const { t, lang } = useApp()
-  const reduced = useReducedMotion()
-  const root = useRef<HTMLElement>(null)
+const BUTTERFLIES: ButterflySpec[] = [
+  { dx: 80, dy: -60, left: '14%', top: '34%', w: 36, h: 32, a: '#fdffca', b: '#ffd70f', stroke: '#3b4708' },
+  { dx: -70, dy: 50, left: '78%', top: '24%', w: 30, h: 26, a: '#ffd70f', b: '#fdffca', stroke: '#3b4708' },
+  { dx: -60, dy: -50, left: '70%', top: '74%', w: 26, h: 23, a: '#fdffca', b: '#f4d35e', stroke: '#3b4708' },
+  { dx: 60, dy: -40, left: '20%', top: '80%', w: 22, h: 19, a: '#f4d35e', b: '#fdffca', stroke: '#3b4708' },
+]
 
-  useEffect(() => {
-    if (!root.current) return
-    const el = root.current
+export function Cover({ onOpen }: { onOpen: () => void }) {
+  const [leaving, setLeaving] = useState(false)
 
-    if (reduced) {
-      gsap.set(el.querySelectorAll('[data-rise]'), { opacity: 1, y: 0 })
+  const open = () => {
+    if (leaving) return
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (reduce) {
+      onOpen()
       return
     }
-
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ delay: 0.15 })
-      tl.fromTo(
-        '.cover__corner',
-        { opacity: 0, scale: 0.82 },
-        { opacity: 1, scale: 1, duration: 1.2, ease: 'power3.out', stagger: 0.09 },
-        0,
-      )
-        .fromTo(
-          '[data-rise]',
-          { opacity: 0, y: 18 },
-          { opacity: 1, y: 0, duration: 1.0, ease: 'power3.out', stagger: 0.12 },
-          0.35,
-        )
-    }, el)
-
-    return () => ctx.revert()
-  }, [reduced])
-
-  const hero = photos[2] ?? photos[0]
-  const row = dateTime.row
+    setLeaving(true)
+    // the original fades the whole cover out over 600ms, then swaps
+    setTimeout(onOpen, 600)
+  }
 
   return (
-    <section ref={root} className="cover" id="cover">
-      <div className="cover__bg" aria-hidden="true">
-        {hero && (
-          <img src={photoSrc(hero, 1280)} srcSet={srcSet(hero)} sizes="100vw" alt="" fetchPriority="high" />
-        )}
-      </div>
-      <div className="cover__wash" aria-hidden="true" />
+    <main
+      id="cover"
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 50,
+        // The garland is deliberately wider than a phone (max(100%, 560px));
+        // without the x clip the cover itself scrolls sideways.
+        overflowX: 'hidden',
+        overflowY: 'auto',
+        minHeight: '100vh',
+        width: '100%',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        boxSizing: 'border-box',
+        padding: '120px 20px 80px',
+        lineHeight: 1.5,
+        background: '#5f720c',
+        opacity: leaving ? 0 : 1,
+        transition: leaving ? 'opacity 600ms ease-in' : undefined,
+      }}
+    >
+      <img
+        src={olive}
+        alt=""
+        aria-hidden="true"
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+      />
+      <img
+        data-sway=""
+        data-base="translateX(-50%)"
+        src={pka}
+        alt=""
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: '50%',
+          transform: 'translateX(-50%)',
+          width: 'max(100%, 560px)',
+          maxWidth: 1021,
+          height: 'auto',
+        }}
+      />
+      <Butterflies specs={BUTTERFLIES} />
 
-      <CornerElement corner="tl" className="cover__corner cover__corner--tl" />
-      <CornerElement corner="tr" className="cover__corner cover__corner--tr" />
-      <CornerElement corner="bl" className="cover__corner cover__corner--bl" />
-      <CornerElement corner="br" className="cover__corner cover__corner--br" />
-
-      <div className="cover__inner">
-        {/* No separate crest here — NameLogo already carries one above the
-            monogram, and two stacked crests overflow the one-screen budget. */}
-        <h1 className="cover__title ceremony foil foil--shimmer" data-rise>
-          {t('coverTitle')}
+      <div
+        style={{
+          position: 'relative',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          textAlign: 'center',
+          width: '100%',
+          maxWidth: 560,
+        }}
+      >
+        <h1
+          data-reveal="up"
+          style={{ margin: 0, fontSize: 'clamp(32px, 9vw, 50px)', fontWeight: 500, lineHeight: 1.2, color: '#ffda24' }}
+        >
+          {words.title}
         </h1>
 
-        <NameLogo variant="full" animate delay={0.8} className="cover__logo nl--on-dark" title={`${couple.groom.name[lang]} & ${couple.bride.name[lang]}`} />
+        <p
+          data-reveal="up"
+          data-delay="250"
+          style={{ margin: '40px 0 0', fontSize: 'clamp(34px, 9vw, 48px)', fontWeight: 500, lineHeight: 1.6, color: '#fdffca' }}
+        >
+          {couple.groom.name}
+        </p>
 
-        {/* Grouped so a sideways phone can put all of this in one column
-            beside the logo. `display: contents` in portrait, so the stack
-            behaves exactly as if the wrapper were not there. */}
-        <div className="cover__info">
-          <p className="cover__names en-serif" data-rise>
-            {couple.groom.name.en} <span className="cover__amp script">&amp;</span> {couple.bride.name.en}
-          </p>
+        <img
+          data-reveal="fade"
+          data-delay="450"
+          src={andSvg}
+          alt="និង"
+          style={{ width: 166, height: 'auto', margin: '-2px 0' }}
+        />
 
-          <p className="cover__invite kh" data-rise>
-            {t('coverInvite')}
-          </p>
+        <p
+          data-reveal="up"
+          data-delay="600"
+          style={{ margin: 0, fontSize: 'clamp(34px, 9vw, 48px)', fontWeight: 500, lineHeight: 1.6, color: '#fdffca' }}
+        >
+          {couple.bride.name}
+        </p>
 
-          {/* ថ្ងៃ | ទី | ខែ | ឆ្នាំ */}
-          <div className="cover__daterow" data-rise>
-            <span className="cover__date-cell kh">{row.weekday[lang]}</span>
-            <span className="cover__date-sep" aria-hidden="true" />
-            <span className="cover__date-cell kh">{row.day[lang]}</span>
-            <span className="cover__date-sep" aria-hidden="true" />
-            <span className="cover__date-cell kh">{row.month[lang]}</span>
-            <span className="cover__date-sep" aria-hidden="true" />
-            <span className="cover__date-cell kh">{row.year[lang]}</span>
-          </div>
+        <p
+          data-reveal="up"
+          data-delay="800"
+          style={{ margin: '42px 0 0', fontSize: 'clamp(28px, 7.4vw, 39px)', fontWeight: 500, lineHeight: 1.6, color: '#f4d35e' }}
+        >
+          {words.invite}
+        </p>
+        <p
+          data-reveal="up"
+          data-delay="900"
+          style={{ margin: '-4px 0 0', fontSize: 'clamp(24px, 6vw, 32px)', fontWeight: 500, lineHeight: 1.6, color: '#f4d35e' }}
+        >
+          {words.inviteGuests}
+        </p>
 
-          <p className="cover__lunar kh" data-rise>
-            {dateTime.lunar[lang]}
-          </p>
-
-          <p className="cover__venue kh" data-rise>
-            {venue.name[lang]}
-            <span className="cover__venue-addr">{venue.address[lang]}</span>
-          </p>
-        </div>
+        <button
+          type="button"
+          id="btn-open"
+          data-reveal="zoom"
+          data-delay="1100"
+          onClick={open}
+          style={{
+            border: 'none',
+            background: 'transparent',
+            padding: 0,
+            cursor: 'pointer',
+            font: 'inherit',
+            position: 'relative',
+            marginTop: 54,
+            width: 292,
+            height: 47,
+            maxWidth: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <img
+            src={tfCream}
+            alt=""
+            aria-hidden="true"
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+          />
+          <span
+            data-glow=""
+            style={{
+              position: 'relative',
+              width: 223,
+              height: 45,
+              maxWidth: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 4,
+              background: '#fdffca',
+              fontSize: 26,
+              fontWeight: 500,
+              color: '#576b06',
+            }}
+          >
+            {words.openButton}
+          </span>
+        </button>
       </div>
-
-      <div className="cover__cue" data-rise>
-        <span className="kh">{t('scrollCue')}</span>
-        <span className="cover__cue-line" aria-hidden="true" />
-      </div>
-    </section>
+    </main>
   )
 }

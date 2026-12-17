@@ -1,4 +1,18 @@
-@import './tokens.css';
+html,
+body {
+  margin: 0;
+  background: #5f720c;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  /* 'Google Sans' is the original's first choice; it is not a public web
+     font, so Kantumruy Pro is what actually renders — and it carries the
+     Khmer glyphs, which is what matters here. */
+  font-family: 'Google Sans', 'Kantumruy Pro', sans-serif;
+  /* Khmer must never be letter-spaced: it breaks cluster shaping. */
+  letter-spacing: normal;
+}
 
 *,
 *::before,
@@ -6,121 +20,36 @@
   box-sizing: border-box;
 }
 
+/* Nothing may scroll sideways, anywhere. */
 html,
 body {
-  margin: 0;
-  padding: 0;
-  background: var(--olive-ink);
-  color: var(--cream-warm);
-  /* Nothing may scroll sideways, anywhere. */
   overflow-x: hidden;
   max-width: 100%;
 }
 
-body {
-  font-family: var(--f-body-kh);
-  line-height: var(--lh-khmer);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-  overscroll-behavior-y: none;
-}
-
-#root {
-  isolation: isolate;
+#invite {
   overflow-x: clip;
 }
 
 img,
 svg,
-video,
 canvas {
   display: block;
   max-width: 100%;
 }
 
-button {
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-a {
-  color: inherit;
-}
-
-/* ---- language-aware typography ------------------------------------ */
-[data-lang='kh'] {
-  font-family: var(--f-body-kh);
-  line-height: var(--lh-khmer);
-  /* Khmer must never be letter-spaced: it breaks cluster shaping. */
-  letter-spacing: normal;
-}
-
-[data-lang='en'] {
-  font-family: var(--f-body-en);
-  line-height: 1.6;
-}
-
-.kh {
-  font-family: var(--f-body-kh);
-  line-height: var(--lh-khmer);
-  letter-spacing: normal !important;
-}
-
-.ceremony {
-  font-family: var(--f-ceremony);
-  line-height: var(--lh-khmer-tight);
-  letter-spacing: normal !important;
-  font-weight: 400;
-}
-
-.script {
-  font-family: var(--f-script);
-  line-height: 1.3;
-}
-
-.en-serif {
-  font-family: var(--f-body-en);
-}
-
-/* Latin small-caps label used under Khmer headings */
-.label-en {
-  font-family: var(--f-body-en);
-  text-transform: uppercase;
-  letter-spacing: 0.3em;
-  font-size: clamp(0.6rem, 2.4vw, 0.74rem);
-  opacity: 0.8;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-:focus-visible {
-  outline: 2px solid var(--sand);
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #ffd70f;
   outline-offset: 3px;
 }
 
-/* ---- footer credit ------------------------------------------------- */
-.credit {
-  display: flex;
-  justify-content: center;
-  padding: clamp(1.5rem, 5svh, 3rem) var(--gutter) calc(clamp(1.5rem, 5svh, 3rem) + env(safe-area-inset-bottom));
-  background: var(--olive-ink);
-  font-family: var(--f-script);
-  font-size: clamp(1rem, 4vw, 1.3rem);
-  color: var(--sand-mid);
-  opacity: 0.72;
-  letter-spacing: 0.04em;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }

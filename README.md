@@ -1,14 +1,18 @@
 # Rith x Den — Khmer wedding e-invitation
 
-ធៀបការឌីជីថល for សួន ធារិទ្ធ & សេង ស្រីដែន · 3 January 2027 · The Terrace TK, Phnom Penh
+សិរីមង្គលអាពាហ៍ពិពាហ៍ · សួន ធារិទ្ធ & សេង ស្រីដែន
+ថ្ងៃព្រហស្បតិ៍ ទី២១ ខែមករា ឆ្នាំ២០២៧ · ផ្ទះមង្គល ២, ក្រុងសៀមរាប
 
-Vite 8 · React 19 · TypeScript · GSAP · Lenis · Oxlint
+Vite 8 · React 19 · TypeScript · Oxlint
+
+A React port of the couple's own static site (`~/Downloads/site`), matching it
+section for section: the same layout values, assets, palette and motion.
 
 ## Scripts
 
 | command | what it does |
 | --- | --- |
-| `npm run dev` | dev server |
+| `npm run dev` | dev server on :5199 |
 | `npm run build` | production build |
 | `npm run photos` | re-encode `assets-src/photos/` to WebP (640/1280/2000), strip GPS/EXIF, regenerate `src/data/gallery.ts` |
 | `npm run qa` | Playwright screenshots at 320×568, 390×844, 740×360, 1280×800 + layout assertions → `qa-shots/` |
@@ -17,24 +21,29 @@ Vite 8 · React 19 · TypeScript · GSAP · Lenis · Oxlint
 ## Where things live
 
 - `src/data/wedding.ts` — every wedding fact, in one place
-- `src/i18n/strings.ts` — all UI copy, Khmer first
-- `src/styles/tokens.css` — palette, foil gradient, the Khmer-safe `.foil` and `.reveal-*` helpers
-- `src/assets/elements/` — decorative elements (starter kit, recoloured) + the couple's own monogram
-- `assets-src/` — originals; not served
+- `src/motion/useMotion.ts` — the Web Animations motion system (reveal / drift / flutter / float / sway / pulse / glow)
+- `src/components/bits.tsx` — TitleBanner, PictureSlot, MapButton, Lines
+- `src/assets/site/` — the original's artwork: shield logos, garlands, banner frames, ritual icons, paper textures
+- `assets-src/` — photo originals; not served
+
+## Still needed before this goes live
+
+1. **Music.** `public/music/soulmate.mp3` and `public/music/its-you.mp3`.
+   The player is wired to both titles; without the files it stays at `0:00 / --:--`.
+2. **Photos.** The gallery has twelve slots by design; only eight photographs
+   exist, so they cycle. Add more to `assets-src/photos/` and run `npm run photos`.
+3. **`public/photos/icon-1000.png`** — the 10:00 ceremony row's own picture.
+   Until it exists the row shows the bordered "រូប" slot, as the original did.
+4. **A real map pin.** `venue.mapsUrl` is a generic Siem Reap search.
+5. **Confirm the QR** is still the right account (`public/gift/khqr-aba.png`).
 
 ## Khmer typesetting rules this codebase follows
 
-- Khmer is never set inside SVG `<text>` — vowel signs and subscripts land wrong. HTML text is layered over SVG instead.
-- `background-clip: text` only paints inside the box, so every foil element carries ~.3em top / .2em bottom padding with matching negative margin (`.foil`).
-- Reveal masks pad .4em top and bottom; `clip-path` reveals use negative insets and clear the clip afterwards.
-- Khmer line-height ≥ 1.8, never letter-spaced, Khmer numerals in Khmer mode.
-- Parents are written "លោក X" / "និងលោកស្រី Y" on separate lines.
-
-## 3D notes (the envelope)
-
-- `transform-style: preserve-3d` on the stage; **no CSS filter on any 3D parent** — it flattens the subtree. The blurred background photo is a sibling, not an ancestor.
-- Inside `preserve-3d` the browser depth-sorts by `translateZ` and largely ignores `z-index`, so every layer has both: back(0) < card(0.5) < pocket(1) < flap shadow(1.5) < flap(2) < seal(3).
-- Past 90° the flap's `z-index` flips so it stops painting over the card.
-- The pocket's three panels meet at 36%, above the flap's shallowest scallop point (82% of a 46%-tall flap), or the cream card shows through the throat.
+- Khmer is never letter-spaced — it breaks cluster shaping.
+- Khmer is never set inside SVG `<text>`; HTML text is layered over SVG instead.
+- Line-height stays at the original's values (1.55–2) so the vowel marks clear.
+- Parents are written "លោក X" / "លោកស្រី Y" on separate lines.
+- `@fontsource` ships Khmer in a separate subset file: import
+  `@fontsource/kantumruy-pro/khmer-400.css`, not `.../400.css`.
 
 Credit: Rith x Den

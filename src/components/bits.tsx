@@ -1,0 +1,169 @@
+import type { CSSProperties, ReactNode } from 'react'
+import tfCream from '../assets/site/tf_cream.svg'
+import tfDkGold from '../assets/site/tf_dkgold.svg'
+import tfOrange from '../assets/site/tf_orange.svg'
+import titleFrame from '../assets/site/title_frame.svg'
+
+const FRAMES = { cream: tfCream, dkgold: tfDkGold, orange: tfOrange, plain: titleFrame }
+
+/**
+ * A heading inside one of the banner frames with the floral end caps.
+ * The frame is a background image behind the text, not a border, so the
+ * caps keep their proportions at any width.
+ */
+export function TitleBanner({
+  frame,
+  color,
+  children,
+  width = 302,
+  height = 50,
+  fontSize = 22,
+  fontWeight = 700,
+  style,
+  padding,
+}: {
+  frame: keyof typeof FRAMES
+  color: string
+  children: ReactNode
+  width?: number | string
+  height?: number
+  fontSize?: number
+  fontWeight?: number
+  style?: CSSProperties
+  padding?: string
+}) {
+  return (
+    <div
+      data-reveal="zoom"
+      style={{
+        position: 'relative',
+        width,
+        maxWidth: '100%',
+        height,
+        boxSizing: 'border-box',
+        padding,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        ...style,
+      }}
+    >
+      <img
+        src={FRAMES[frame]}
+        alt=""
+        aria-hidden="true"
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+      />
+      <h2
+        style={{
+          position: 'relative',
+          margin: 0,
+          fontSize,
+          fontWeight,
+          lineHeight: 1.3,
+          color,
+          textAlign: 'center',
+        }}
+      >
+        {children}
+      </h2>
+    </div>
+  )
+}
+
+/**
+ * A photo slot. Shows its caption on a flat ground until the photo loads;
+ * if the file is missing the <img> removes itself and the caption stays —
+ * the same graceful degradation the original had.
+ */
+export function PictureSlot({
+  caption,
+  src,
+  ratio,
+  fit = 'cover',
+  background = '#e3e3de',
+  color = '#5a5a50',
+  fontSize = 13,
+  style,
+}: {
+  caption: string
+  src?: string
+  ratio?: string
+  fit?: 'cover' | 'contain'
+  background?: string
+  color?: string
+  fontSize?: number
+  style?: CSSProperties
+}) {
+  return (
+    <div
+      data-reveal="zoom"
+      style={{
+        position: 'relative',
+        overflow: 'hidden',
+        width: '100%',
+        aspectRatio: ratio,
+        background,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        color,
+        fontSize,
+        ...style,
+      }}
+    >
+      {caption}
+      {src && (
+        <img
+          src={src}
+          alt=""
+          loading="lazy"
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: fit }}
+          onError={(e) => e.currentTarget.remove()}
+        />
+      )}
+    </div>
+  )
+}
+
+/** The pill link used for both "see the location" buttons. */
+export function MapButton({ href, background, color }: { href: string; background: string; color: string }) {
+  return (
+    <a
+      data-reveal="zoom"
+      data-glow=""
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      style={{
+        marginTop: 14,
+        width: 180,
+        height: 36,
+        borderRadius: 18,
+        background,
+        color,
+        fontSize: 18,
+        textDecoration: 'none',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      សូមចុចមើលទីតាំង
+    </a>
+  )
+}
+
+/** Joins lines with <br>, the way the original marked up its paragraphs. */
+export function Lines({ lines }: { lines: readonly string[] }) {
+  return (
+    <>
+      {lines.map((l, i) => (
+        <span key={i}>
+          {l}
+          {i < lines.length - 1 && <br />}
+        </span>
+      ))}
+    </>
+  )
+}

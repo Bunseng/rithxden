@@ -1,139 +1,164 @@
 /**
- * Every wedding fact lives here. Nothing in this file is invented —
- * each value came from the brief or from the printed card.
+ * Every wedding fact, transcribed from the couple's own site at
+ * ~/Downloads/site/index.html. Nothing here is invented.
  *
- * Items marked NEEDS CONFIRMATION were incomplete or contradictory in the
- * brief and are reproduced exactly as supplied. Do not guess at them.
+ * Note this supersedes the earlier printed-card details (3 Jan, Phnom Penh):
+ * the confirmed date is 21 January 2027 in Siem Reap.
  */
-
-export type Bilingual = { kh: string; en: string }
 
 export const couple = {
   groom: {
-    name: { kh: 'សួន ធារិទ្ធ', en: 'SUON THEARITH' } as Bilingual,
-    short: { kh: 'ធារិទ្ធ', en: 'Rith' } as Bilingual,
-    parents: {
-      // NEEDS CONFIRMATION — the brief's Khmer (សួន ផល្លី) and English (DY SOPHAL)
-      // name different people, and the mother's Khmer name is a single letter.
-      father: { kh: 'សួន ផល្លី', en: 'DY SOPHAL' } as Bilingual,
-      mother: { kh: 'ហ', en: 'HANG VANNY' } as Bilingual,
-    },
+    name: 'សួន ធារិទ្ធ',
+    label: 'កូនប្រុសនាម',
+    latin: 'Thearith',
+    father: 'សួន ផល្លី',
+    mother: 'ហ៊ាន វ៉ាន់នី',
   },
   bride: {
-    name: { kh: 'សេង ស្រីដែន', en: 'SENG SREYDEN' } as Bilingual,
-    short: { kh: 'ស្រីដែន', en: 'Den' } as Bilingual,
-    parents: {
-      // NEEDS CONFIRMATION — no father was supplied; the mother's Khmer name
-      // appears truncated.
-      father: null,
-      mother: { kh: 'ស៊ឹម ញ៉', en: 'SOEM NHOR' } as Bilingual,
-    },
+    name: 'សេង ស្រីដែន',
+    label: 'កូនស្រីនាម',
+    latin: 'Sreyden',
+    father: 'សេង វុទ្ធី',
+    mother: 'សោម វ៉ាន់ឌី',
   },
-} as const
+}
 
-/** Sunday 3 January 2027, Asia/Phnom_Penh (UTC+7). */
-export const dateTime = {
-  iso: '2027-01-03',
-  tz: '+07:00',
-  /** First item on the programme — what the countdown counts down to. */
-  startsAt: '2027-01-03T06:30:00+07:00',
-  /** Reception sitting, used as the .ics end bound. */
-  endsAt: '2027-01-03T21:00:00+07:00',
-  row: {
-    weekday: { kh: 'ថ្ងៃអាទិត្យ', en: 'Sunday' } as Bilingual,
-    day: { kh: 'ទី៣', en: '3' } as Bilingual,
-    month: { kh: 'ខែមករា', en: 'January' } as Bilingual,
-    year: { kh: 'ឆ្នាំ២០២៧', en: '2027' } as Bilingual,
+export const words = {
+  title: 'សិរីមង្គលអាពាហ៍ពិពាហ៍',
+  invite: 'សូមគោរពអញ្ជើញ',
+  inviteGuests: 'ភ្ញៀវកិត្តិយស',
+  openButton: 'សូមចុចបើកធៀប',
+  honour: 'មានកិត្តិយសសូមគោរពអញ្ជើញ',
+  /** Each line is a separate <br> in the original. */
+  formal: [
+    'ឯកឧត្ដម លោកអ្នកឧកញ៉ា អ្នកឧកញ៉ា ឧកញ៉ា លោកជំទាវ',
+    'លោក លោកស្រី អ្នកនាង កញ្ញា អញ្ជើញចូលរួមជាធិបតី',
+    'និងជាភ្ញៀវកិត្តិយស ដើម្បីប្រសិទ្ធពរជ័យ សិរីសួស្ដី ជ័យមង្គល',
+    'ក្នុងពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍ កូនប្រុស កូនស្រីរបស់យើងខ្ញុំ។',
+  ],
+  heldOn: ['ដែលនឹងប្រព្រឹត្តទៅនៅ', 'ថ្ងៃ ១៤កើត ខែបុស្ស ឆ្នាំមមី អដ្ឋស័ក ពុទ្ធសករាជ ២៥៧០'],
+  gregorian: 'ត្រូវនឹង ថ្ងៃព្រហស្បតិ៍ ទី២១ ខែមករា ឆ្នាំ២០២៧',
+  dateLine: 'ថ្ងៃព្រហស្បតិ៍ ទី២១ ខែមករា ឆ្នាំ២០២៧',
+  countdownHeading: 'រាប់ថយក្រោយថ្ងៃពិសេស',
+  galleryHeading: 'កម្ររូបអាពាហ៍ពិពាហ៍',
+  coloursHeading: 'ពណ៌សម្រាប់ថ្ងៃមង្គល',
+  venueHeading: 'ទីតាំងកម្មវិធីមង្គល',
+  programmeHeading: 'របៀបវារៈកម្មវិធី',
+  thanksHeading: ['សេចក្ដីថ្លែងអំណរគុណ', 'និង សូមអភ័យទោស'],
+  giftHeading: 'ចំណងដៃតាម ',
+  giftHeadingSmall: 'QR CODE',
+  giftNote: ['ភ្ញៀវកិត្តិយស ក៏អាចផ្ញើចំណងដៃមកតាមគណនី', 'QR CODE របស់យើងខ្ញុំនៅខាងក្រោមនេះ'],
+  mapButton: 'សូមចុចមើលទីតាំង',
+  english: {
+    dear: 'DEAR FAMILY AND FRIENDS!',
+    body: [
+      'We are so happy to invite you',
+      'to share this meaningful day with us.',
+      'Your presence will make our',
+      'wedding even more special.',
+      '',
+      'With love.',
+    ],
+    signature: 'Thearith & Sreyden',
   },
-  lunar: {
-    kh: 'ត្រូវនឹងថ្ងៃអាទិត្យ ១០រោច ខែមិគសិរ ឆ្នាំមមី អដ្ឋស័ក ពុទ្ធសករាជ ២៥៧០',
-    en: 'Sunday, 10th waning moon of Migasira, Year of the Horse, B.E. 2570',
-  } as Bilingual,
+  thanks: [
+    [
+      'យើងខ្ញុំសូមថ្លែងអំណរគុណយ៉ាងជ្រាលជ្រៅ',
+      'ចំពោះការអញ្ជើញចូលរួមជា ភ្ញៀវកិត្តិយស',
+      'ក្នុងពិធីរៀបអាពាហ៍ពិពាហ៍ របស់យើងខ្ញុំ និង',
+      'សូមខន្តីអភ័យទោស ដោយពុំបានជួបអញ្ជើញ',
+      'ដោយផ្ទាល់ និងការសរសេរឈ្មោះរបស់ភ្ញៀវ',
+      'កិត្តិយសមិនបានត្រឹមត្រូវ ឬ ពុំបានសរសេរ',
+      'ឈ្មោះ។',
+    ],
+    [
+      'សូមគោរពជូនពរ ឯកឧត្ដម លោកអ្នកឧកញ៉ា',
+      'អ្នកឧកញ៉ា ឧកញ៉ា លោកជំទាវ លោក',
+      'លោកស្រី អ្នកនាង កញ្ញា និងភ្ញៀវកិត្តិយស',
+      'ទាំងអស់ មានសុខភាពល្អ និងទទួលបាន',
+      'ជោគជ័យគ្រប់ភារកិច្ច។ សូមអរគុណ !',
+    ],
+  ],
+}
+
+/** Thursday 21 January 2027, 14:00 Asia/Phnom_Penh — the countdown target. */
+export const countdownTarget = '2027-01-21T14:00:00+07:00'
+
+export const venue = {
+  lead: 'ពិធីមង្គលអាពាហ៍ពិពាហ៍នឹងប្រព្រឹត្តទៅនៅ',
+  name: 'ផ្ទះមង្គល ២',
+  detail: '( នៅភោជនីយដ្ឋាន សមភាពថ្មី ) ក្រុងសៀមរាប',
+  programmeLine: 'នៅភោជនីយដ្ឋាន សមភាពថ្មី ( អគារ A )',
+  /** Generic Siem Reap search — a precise pin has not been supplied. */
+  mapsUrl: 'https://maps.google.com/?q=Siem+Reap',
+}
+
+export const colours = [
+  { label: 'ពណ៌ពេលព្រឹក :', text: 'ពណ៌សូកូឡា នឹងពណ៌ទឹកដោះគោ', swatches: ['#4b2a0b', '#fdffca'] },
+  { label: 'ពណ៌ពេលល្ងាច :', text: 'ពណ៌សូកូឡា នឹងពណ៌ទឹកដោះគោ', swatches: ['#e0904a', '#fdffca'] },
+]
+
+export const calendar = {
+  month: 'មករា',
+  year: '2027',
+  weekdays: ['ចន្ទ', 'អង្គារ', 'ពុធ', 'ព្រហ', 'សុក្រ', 'សៅរ៍', 'អាទិត្យ'],
+  /** Thursday is index 3 — the column the wedding day falls in. */
+  highlightWeekday: 3,
+  days: [18, 19, 20, 21, 22, 23, 24],
+  highlightDay: 21,
 }
 
 export type Rite = {
-  /** Khmer numerals, exactly as printed. */
-  time: Bilingual
-  title: Bilingual
-  /** Which line icon draws for this rite. */
-  icon: 'gather' | 'procession' | 'offering' | 'rings' | 'blessing' | 'haircut' | 'bow' | 'feast'
+  time: string
+  title: string[]
+  /** Asset basename in src/assets/site, or null for the photo placeholder. */
+  icon: string | null
 }
 
 export const programme: Rite[] = [
+  { time: 'ម៉ោង 5:30 នាទីព្រឹក', title: ['ពិធីសំពះព្រះអាទិត្យ'], icon: 'p_ab13' },
+  { time: 'ម៉ោង 7:00 នាទីព្រឹក', title: ['ពិធីហែជំនូន'], icon: 'p_jum_nun' },
+  { time: 'ម៉ោង 8:00 នាទីព្រឹក', title: ['ពិធីបំពាក់ចិញ្ចៀន'], icon: 'p_rings' },
+  { time: 'ម៉ោង 8:30 នាទីព្រឹក', title: ['ពិធីសូត្រមន្តចំរើនព្រះបរិត្ត'], icon: 'p_monk' },
+  { time: 'ម៉ោង 9:30 នាទីព្រឹក', title: ['ពិធីកាត់សក់សិរីមង្គល'], icon: 'p_hair_cut' },
   {
-    time: { kh: '៦:៣០ ព្រឹក', en: '6:30 AM' },
-    title: {
-      kh: 'ជួបជុំបងប្អូន និងភ្ញៀវកិត្តិយសរៀបចំពិធីហែជំនួន',
-      en: 'Family and honoured guests gather to form the gift procession',
-    },
-    icon: 'gather',
+    time: 'ម៉ោង 10:00 នាទីព្រឹក',
+    title: ['ពិធីសំពះផ្ទឹម សែនព្រេនដូនតា', 'ចងដៃ និងបាចផ្កាស្លា'],
+    icon: null,
   },
-  {
-    time: { kh: '៧:០០ ព្រឹក', en: '7:00 AM' },
-    title: { kh: 'ពិធីហែជំនួន (កំណត់) ចូលរោងជ័យ', en: 'The gift procession enters the pavilion' },
-    icon: 'procession',
-  },
-  {
-    time: { kh: '៧:៣០ ព្រឹក', en: '7:30 AM' },
-    title: { kh: 'ពិធីនិយាយជើងការ និងរៀបរាប់ផ្លែឈើ', en: 'Formal address and presentation of the fruits' },
-    icon: 'offering',
-  },
-  {
-    time: { kh: '៨:០០ ព្រឹក', en: '8:00 AM' },
-    title: { kh: 'ពិធីបំពាក់ចិញ្ចៀន', en: 'Exchange of rings' },
-    icon: 'rings',
-  },
-  {
-    time: { kh: '៨:៣០ ព្រឹក', en: '8:30 AM' },
-    title: { kh: 'ពិធីសូត្រមន្តចម្រើនព្រះបរិត្ត', en: 'Chanting of blessings' },
-    icon: 'blessing',
-  },
-  {
-    time: { kh: '១០:០០ ព្រឹក', en: '10:00 AM' },
-    title: { kh: 'ពិធីកាត់សក់បង្កក់សិរីកូនប្រុស កូនស្រី', en: 'The hair-cutting ceremony for the bride and groom' },
-    icon: 'haircut',
-  },
-  {
-    time: { kh: '១១:០០ ព្រឹក', en: '11:00 AM' },
-    title: { kh: 'ពិធីសំពះផ្ទឹម និងសែនចងដៃ', en: 'The bowing ceremony and the tying of the wrists' },
-    icon: 'bow',
-  },
-  {
-    time: { kh: '៥:០០ ល្ងាច', en: '5:00 PM' },
-    title: { kh: 'អញ្ជើញភ្ញៀវកិត្តិយសពិសារភោជនាហារ', en: 'Honoured guests are invited to dine' },
-    icon: 'feast',
-  },
+  { time: 'ម៉ោង 11:30 នាទីព្រឹក', title: ['ពិសាអាហារថ្ងៃត្រង់'], icon: 'p_lunch' },
+  { time: 'ម៉ោង 5:00 នាទីល្ងាច', title: ['ពិធីបដិសណ្ឋារកិច្ចភ្ញៀវ'], icon: 'p_dinner' },
 ]
 
-export const venue = {
-  name: { kh: 'ឌី ធើរអស ធីខេ', en: 'The Terrace TK' } as Bilingual,
-  address: {
-    kh: 'អគារលេខ៥៩ ផ្លូវលេខ៣៣៧ សង្កាត់បឹងកក់ទី១ ខណ្ឌទួលគោក រាជធានីភ្នំពេញ',
-    en: '#59, Street 337, Sangkat Boeung Kak 1, Khan Toul Kork, Phnom Penh',
-  } as Bilingual,
-  /** Resolved from the supplied goo.gl/maps/LgoLHXBiKLVFx3pk9 short link. */
-  lat: 11.5835735,
-  lng: 104.8933314,
-  mapsUrl: 'https://goo.gl/maps/LgoLHXBiKLVFx3pk9',
-}
+/**
+ * The gallery's twelve slots, in the original's reading order. `col` places
+ * each slot in the two-column rows; `full` spans the width.
+ */
+export const gallerySlots = [
+  { caption: 'រូបភាព ១', ratio: '200 / 260', group: 'a', col: 0 },
+  { caption: 'រូបភាព ៣', ratio: '202 / 123', group: 'a', col: 0 },
+  { caption: 'រូបភាព ២', ratio: '200 / 114', group: 'a', col: 1 },
+  { caption: 'រូបភាព ៤', ratio: '200 / 265', group: 'a', col: 1 },
+  { caption: 'រូបភាព ៥', ratio: '411 / 226', group: 'full1', col: 0 },
+  { caption: 'រូបភាព ៦', ratio: '198 / 212', group: 'b', col: 0 },
+  { caption: 'រូបភាព ៨', ratio: '200 / 229', group: 'b', col: 0 },
+  { caption: 'រូបភាព ១០', ratio: '200 / 150', group: 'b', col: 0 },
+  { caption: 'រូបភាព ៧', ratio: '200 / 146', group: 'b', col: 1 },
+  { caption: 'រូបភាព ៩', ratio: '200 / 160', group: 'b', col: 1 },
+  { caption: 'រូបភាព ១១', ratio: '200 / 288', group: 'b', col: 1 },
+  { caption: 'រូបភាព ១២', ratio: '412 / 200', group: 'full2', col: 0 },
+] as const
 
-export const embedMapSrc = `https://maps.google.com/maps?q=${venue.lat},${venue.lng}&output=embed`
+export const tracks = [
+  { title: 'Soulmate - OLICA x NICK IT', src: '/music/soulmate.mp3' },
+  { title: "It's You - HENRY", src: '/music/its-you.mp3' },
+]
 
 export const gift = {
-  /** KHQR / ABA transfer code supplied with the brief. */
-  qr: [{ src: '/gift/khqr-aba.png', label: { kh: 'ABA · KHQR', en: 'ABA · KHQR' } as Bilingual }],
-}
-
-export const music = {
-  /** Source track supplied in the brief (YouTube). Replace `file` with a
-   *  licensed local mp3 before going live — YouTube cannot be streamed
-   *  directly as a background audio element. */
-  sourceUrl: 'https://www.youtube.com/watch?v=Mn_qLC7_ueA',
-  file: '/audio/theme.mp3',
+  /** The KHQR supplied with the original brief. */
+  qr: '/gift/khqr-aba.png',
 }
 
 export const site = {
-  /** Absolute URL is required for og:image to render in Telegram/Messenger. */
   url: 'https://rith-den.vercel.app',
-  credit: 'Rith x Den',
 }
