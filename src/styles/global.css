@@ -6,12 +6,19 @@ body {
 
 body {
   -webkit-font-smoothing: antialiased;
-  /* 'Google Sans' is the original's first choice; it is not a public web
-     font, so Kantumruy Pro is what actually renders — and it carries the
-     Khmer glyphs, which is what matters here. */
+  /* Google Sans carries the Khmer glyphs. Kantumruy Pro is kept only as a
+     local fallback for anyone whose browser cannot fetch the webfont. */
   font-family: 'Google Sans', 'Kantumruy Pro', sans-serif;
   /* Khmer must never be letter-spaced: it breaks cluster shaping. */
   letter-spacing: normal;
+}
+
+/* The two English faces, named once so every Latin passage agrees. */
+.en-serif {
+  font-family: 'Inria Serif', serif;
+}
+.en-sans {
+  font-family: 'Julius Sans One', sans-serif;
 }
 
 *,

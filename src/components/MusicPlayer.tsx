@@ -16,15 +16,7 @@ const ICON_BTN: React.CSSProperties = {
 
 /** The cream control bar. The player itself lives in MusicProvider. */
 export function MusicPlayer() {
-  const { title, ready, playing, time, toggle, next, hasNext } = useMusic()
-
-  if (!title) {
-    return (
-      <p data-reveal="up" style={{ margin: '16px 0 0', fontSize: 15, opacity: 0.75 }}>
-        បទចម្រៀងមិនទាន់បានកំណត់
-      </p>
-    )
-  }
+  const { title, playing, time, toggle } = useMusic()
 
   return (
     <>
@@ -66,9 +58,8 @@ export function MusicPlayer() {
           <button
             type="button"
             onClick={toggle}
-            disabled={!ready}
             aria-label={playing ? 'ផ្អាកបទចម្រៀង' : 'ចាក់បទចម្រៀង'}
-            style={{ ...ICON_BTN, opacity: ready ? 1 : 0.4, cursor: ready ? 'pointer' : 'default' }}
+            style={ICON_BTN}
           >
             {playing ? (
               <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
@@ -84,18 +75,9 @@ export function MusicPlayer() {
 
           <span>{time}</span>
 
-          {hasNext ? (
-            <button type="button" onClick={next} aria-label="បទបន្ទាប់" style={ICON_BTN}>
-              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-                <path d="M1 1.5l7 4.5-7 4.5z" fill="currentColor" />
-                <rect x="9" y="1.5" width="2" height="9" fill="currentColor" />
-              </svg>
-            </button>
-          ) : (
-            // keep the bar's spacing identical whether or not there is a
-            // second track to skip to
-            <span style={{ width: 24, height: 24 }} aria-hidden="true" />
-          )}
+          {/* one looping track — nothing to skip to, but the spacer keeps
+              the bar's original proportions */}
+          <span style={{ width: 24, height: 24 }} aria-hidden="true" />
         </div>
       </div>
     </>

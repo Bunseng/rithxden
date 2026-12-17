@@ -1,52 +1,70 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { useYouTube } from './useYouTube'
-import { MusicCtx, PLAYABLE } from './musicCtx'
+import { music } from '../data/wedding'
+import { MusicCtx } from './musicCtx'
+
+const p2 = (n: number) => String(n).padStart(2, '0')
+const fmt = (s: number) => `${Math.floor((s || 0) / 60)}:${p2(Math.floor(s || 0) % 60)}`
 
 /**
- * Owns the YouTube player for the whole page.
+ * Owns the background music for the whole page.
  *
- * It lives this high up so the iframe is already built and ready while the
- * cover is still on screen: playVideo() only counts as user-initiated if it
- * is called from inside the tap itself, and the player cannot be made ready
- * and played within one gesture if it is created after the tap.
+ * It lives this high up so the <audio> element exists while the cover is
+ * still on screen: play() only counts as user-initiated when it is called
+ * from inside the tap itself, and an element created after the tap is
+ * blocked by the autoplay policy.
  */
 export function MusicProvider({ children }: { children: ReactNode }) {
-  const [cur, setCur] = useState(0)
+  const audio = useRef<HTMLAudioElement>(null)
+  const [playing, setPlaying] = useState(false)
+  const [ready, setReady] = useState(false)
+  const [time, setTime] = useState('0:00 / --:--')
 
-  const next = useCallback(() => setCur((c) => (c + 1) % Math.max(PLAYABLE.length, 1)), [])
+  const showTime = useCallback(() => {
+    const a = audio.current
+    if (!a) return
+    setTime(`${fmt(a.currentTime)} / ${a.duration ? fmt(a.duration) : '--:--'}`)
+  }, [])
 
-  const track = PLAYABLE[cur] ?? null
-  const { host, ready, playing, time, toggle, play } = useYouTube(track?.id ?? null, next)
+  /** Called from inside the tap that opened the cover. */
+  const play = useCallback(() => {
+    audio.current?.play().catch(() => setPlaying(false))
+  }, [])
+
+  const toggle = useCallback(() => {
+    const a = audio.current
+    if (!a) return
+    if (a.paused) a.play().catch(() => setPlaying(false))
+    else a.pause()
+  }, [])
 
   const value = useMemo(
-    () => ({
-      title: track?.title ?? null,
-      ready,
-      playing,
-      time,
-      toggle,
-      next,
-      play,
-      hasNext: PLAYABLE.length > 1,
-      host,
-    }),
-    [track, ready, playing, time, toggle, next, play, host],
+    () => ({ title: music.title, ready, playing, time, toggle, play, audio }),
+    [ready, playing, time, toggle, play],
   )
 
   return (
     <MusicCtx.Provider value={value}>
       {children}
-      {/* The iframe has to be in the document to play at all, and mounted
-          from the first paint so it is ready when the cover is tapped. The
-          cream bar in the save-the-date section is what drives it. */}
-      <div
-        aria-hidden="true"
-        style={{ position: 'fixed', width: 1, height: 1, bottom: 0, left: 0, opacity: 0, pointerEvents: 'none', overflow: 'hidden' }}
-      >
-        <div ref={host} />
-      </div>
+      <audio
+        ref={audio}
+        src={music.src}
+        loop
+        preload="none"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onTimeUpdate={showTime}
+        onLoadedMetadata={() => {
+          setReady(true)
+          showTime()
+        }}
+        onCanPlay={() => setReady(true)}
+        // a missing or unplayable file must not leave the UI stuck "playing"
+        onError={() => {
+          setPlaying(false)
+          setReady(false)
+        }}
+      />
     </MusicCtx.Provider>
   )
 }
-

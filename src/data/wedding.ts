@@ -89,8 +89,7 @@ export const venue = {
   name: 'ផ្ទះមង្គល ២',
   detail: '( នៅភោជនីយដ្ឋាន សមភាពថ្មី ) ក្រុងសៀមរាប',
   programmeLine: 'នៅភោជនីយដ្ឋាន សមភាពថ្មី ( អគារ A )',
-  /** Generic Siem Reap search — a precise pin has not been supplied. */
-  mapsUrl: 'https://maps.google.com/?q=Siem+Reap',
+  mapsUrl: 'https://maps.app.goo.gl/Bo6Bd8ZnMNhkHtFn9',
 }
 
 export const colours = [
@@ -111,8 +110,10 @@ export const calendar = {
 export type Rite = {
   time: string
   title: string[]
-  /** Asset basename in src/assets/site, or null for the photo placeholder. */
-  icon: string | null
+  /** Asset basename in src/assets/site. */
+  icon: string
+  /** Render inside the bordered box instead of bare. */
+  framed?: boolean
 }
 
 export const programme: Rite[] = [
@@ -124,7 +125,10 @@ export const programme: Rite[] = [
   {
     time: 'ម៉ោង 10:00 នាទីព្រឹក',
     title: ['ពិធីសំពះផ្ទឹម សែនព្រេនដូនតា', 'ចងដៃ និងបាចផ្កាស្លា'],
-    icon: null,
+    icon: 'family_ceremony',
+    /** A wide drawing rather than a square line icon, so it keeps the
+     *  bordered slot the original design gave this row. */
+    framed: true,
   },
   { time: 'ម៉ោង 11:30 នាទីព្រឹក', title: ['ពិសាអាហារថ្ងៃត្រង់'], icon: 'p_lunch' },
   { time: 'ម៉ោង 5:00 នាទីល្ងាច', title: ['ពិធីបដិសណ្ឋារកិច្ចភ្ញៀវ'], icon: 'p_dinner' },
@@ -150,27 +154,21 @@ export const gallerySlots = [
 ] as const
 
 /**
- * Played from YouTube rather than local files. `youtube` takes a watch URL,
- * a youtu.be link or a bare 11-character id — see toVideoId().
- *
- * A track with `youtube: null` is skipped entirely: it never appears in the
- * player and the "next" button only shows once two tracks are playable.
+ * Background music: a local file, looped. The title is the track the couple
+ * named; the mp3 itself carries no ID3 tags to read it from.
  */
-export const tracks = [
-  {
-    // verified: "OLICA x NICK IT - Soulmate [Official Audio] (Richie and Jade)"
-    title: 'Soulmate - OLICA x NICK IT',
-    youtube: 'https://www.youtube.com/watch?v=iqHvGt_vMZc',
-  },
-  {
-    title: "It's You - HENRY",
-    youtube: null,
-  },
-]
+export const music = {
+  title: 'Soulmate - OLICA x NICK IT',
+  src: '/music/wedding-song.mp3',
+}
 
 export const gift = {
-  /** The KHQR supplied with the original brief. */
-  qr: '/gift/khqr-aba.png',
+  /** Cropped to the KHQR card alone — the ABA header, footer and the
+   *  account numbers that came with the original sheet are not published. */
+  qr: '/gift/khqr.png',
+  /** The crop's own aspect ratio, so the slot fills exactly and the QR is
+   *  never cropped by object-fit. */
+  qrRatio: '760 / 1019',
 }
 
 export const site = {

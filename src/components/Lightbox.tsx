@@ -1,8 +1,24 @@
 import { useCallback, useEffect, useRef } from 'react'
 
+const BTN: React.CSSProperties = {
+  display: 'grid',
+  placeItems: 'center',
+  width: 40,
+  height: 40,
+  borderRadius: '50%',
+  border: '1px solid rgba(253, 255, 202, 0.3)',
+  background: 'rgba(59, 71, 8, 0.6)',
+  color: '#fdffca',
+  cursor: 'pointer',
+  flex: '0 0 auto',
+}
+
 /**
  * Full-screen photo viewer. Swipe or drag sideways, arrow keys, Escape.
  * Styled to the invitation rather than the usual black overlay.
+ *
+ * The paging controls sit in a bar across the top: along the sides they ate
+ * into the photo's width, which on a phone left very little for it.
  */
 export function Lightbox({
   photos,
@@ -42,17 +58,7 @@ export function Lightbox({
     }
   }, [go, onClose])
 
-  const btn: React.CSSProperties = {
-    display: 'grid',
-    placeItems: 'center',
-    width: 44,
-    height: 44,
-    borderRadius: '50%',
-    border: '1px solid rgba(253, 255, 202, 0.3)',
-    background: 'rgba(59, 71, 8, 0.6)',
-    color: '#fdffca',
-    cursor: 'pointer',
-  }
+  const many = photos.length > 1
 
   return (
     <div
@@ -78,13 +84,10 @@ export function Lightbox({
         inset: 0,
         zIndex: 100,
         display: 'grid',
-        gridTemplateColumns: 'auto minmax(0, 1fr) auto',
-        // An implicit row is content-sized, so the figure's height:100% would
-        // resolve against nothing and the photo would overflow the screen.
-        gridTemplateRows: 'minmax(0, 1fr)',
-        alignItems: 'stretch',
-        gap: 8,
-        padding: '68px 12px calc(52px + env(safe-area-inset-bottom))',
+        // a content-sized bar, then everything left over for the photo
+        gridTemplateRows: 'auto minmax(0, 1fr)',
+        gap: 10,
+        padding: 'max(12px, env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom))',
         background: 'rgba(43, 52, 6, 0.96)',
         backdropFilter: 'blur(6px)',
         touchAction: 'pan-y',
@@ -97,35 +100,57 @@ export function Lightbox({
         @media (prefers-reduced-motion: reduce) {
           [data-lb-photo] { animation: none !important }
         }
-        /* On a phone the arrows would crowd the photo off the screen —
-           swipe instead. */
-        @media (max-width: 520px) {
-          [data-lb-nav] { display: none }
-          [data-lb-root] { grid-template-columns: minmax(0, 1fr) !important }
-        }
       `}</style>
 
-      <button type="button" onClick={onClose} aria-label="បិទ" style={{ ...btn, position: 'absolute', top: 16, right: 14 }}>
-        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round">
-          <path d="M6 6l12 12M18 6L6 18" />
-        </svg>
-      </button>
+      <div style={{ position: 'relative', display: 'flex', alignItems: 'center', minHeight: 40 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '0 auto' }}>
+          <button
+            type="button"
+            onClick={() => go(-1)}
+            aria-label="មុន"
+            style={{ ...BTN, visibility: many ? 'visible' : 'hidden' }}
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+          </button>
 
-      <button
-        type="button"
-        onClick={() => go(-1)}
-        aria-label="មុន"
-        data-lb-nav=""
-        style={{ ...btn, gridColumn: 1, alignSelf: 'center', visibility: photos.length > 1 ? 'visible' : 'hidden' }}
-      >
-        <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M15 5l-7 7 7 7" />
-        </svg>
-      </button>
+          <p
+            style={{
+              margin: 0,
+              minWidth: '5.5ch',
+              textAlign: 'center',
+              fontFamily: "'Inria Serif', serif",
+              fontSize: 15,
+              letterSpacing: '0.14em',
+              color: '#fdffca',
+              opacity: 0.85,
+            }}
+          >
+            {index + 1} / {photos.length}
+          </p>
+
+          <button
+            type="button"
+            onClick={() => go(1)}
+            aria-label="បន្ទាប់"
+            style={{ ...BTN, visibility: many ? 'visible' : 'hidden' }}
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" onClick={onClose} aria-label="បិទ" style={{ ...BTN, position: 'absolute', right: 0 }}>
+          <svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
 
       <figure
         style={{
-          gridColumn: 2,
           margin: 0,
           minWidth: 0,
           minHeight: 0,
@@ -150,35 +175,6 @@ export function Lightbox({
           }}
         />
       </figure>
-
-      <button
-        type="button"
-        onClick={() => go(1)}
-        aria-label="បន្ទាប់"
-        data-lb-nav=""
-        style={{ ...btn, gridColumn: 3, alignSelf: 'center', visibility: photos.length > 1 ? 'visible' : 'hidden' }}
-      >
-        <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M9 5l7 7-7 7" />
-        </svg>
-      </button>
-
-      <p
-        style={{
-          position: 'absolute',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          bottom: 'max(14px, env(safe-area-inset-bottom))',
-          margin: 0,
-          fontFamily: "'Inria Serif', serif",
-          fontSize: 14,
-          letterSpacing: '0.16em',
-          color: '#fdffca',
-          opacity: 0.75,
-        }}
-      >
-        {index + 1} / {photos.length}
-      </p>
     </div>
   )
 }

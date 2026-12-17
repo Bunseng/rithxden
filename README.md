@@ -28,28 +28,28 @@ section for section: the same layout values, assets, palette and motion.
 
 ## Music
 
-Played from YouTube, not local files — see `src/data/wedding.ts`'s `tracks`.
-Each entry's `youtube` field takes a watch URL, a youtu.be link or a bare
-11-character id. A track with `youtube: null` is skipped entirely, and the
-"next" button only appears once two tracks are playable.
-
-The player is built on the YouTube IFrame API and mounted in `MusicProvider`
-at the top of the tree, so the iframe is ready while the cover is still up:
-`playVideo()` only counts as user-initiated when it is called from inside the
-tap itself. Two things to know: Telegram's and Messenger's in-app browsers
-sometimes refuse to start a YouTube iframe at all (the controls stay usable),
-and YouTube's API terms expect a visible player rather than a hidden one.
+One track, looped, from `public/music/wedding-song.mp3` — see `music` in
+`src/data/wedding.ts`. The `<audio>` element is owned by `MusicProvider` at
+the top of the tree so it exists while the cover is still up: `play()` only
+counts as user-initiated when called from inside the tap itself, and an
+element created after the tap is blocked by the autoplay policy.
 
 ## Still needed before this goes live
 
-1. **A link for "It's You - HENRY"** if you want a second track; only
-   "Soulmate - OLICA x NICK IT" has one today.
-2. **Photos.** The gallery has twelve slots by design; only eight photographs
-   exist, so they cycle. Add more to `assets-src/photos/` and run `npm run photos`.
-3. **`public/photos/icon-1000.png`** — the 10:00 ceremony row's own picture.
-   Until it exists the row shows the bordered "រូប" slot, as the original did.
-4. **A real map pin.** `venue.mapsUrl` is a generic Siem Reap search.
-5. **Confirm the QR** is still the right account (`public/gift/khqr-aba.png`).
+1. **Four more photos.** The gallery has twelve slots by design; eight
+   photographs exist, so they cycle. Add more to `assets-src/photos/` and run
+   `npm run photos`.
+2. **A higher-resolution hand-drawn map** if you have one — the supplied
+   artwork is 290px wide, so it is a little soft on a high-DPI screen.
+
+## Fonts
+
+- **Khmer and body text:** Google Sans, which has carried a Khmer subset
+  since its OFL release in November 2025. Kantumruy Pro stays in the CSS
+  stack as a local fallback but is no longer downloaded.
+- **English:** Inria Serif for display lines, Julius Sans One for body copy.
+- Three faces are used for single elements, as in the original design:
+  Grape Nuts (the signature), Jersey 20 (the countdown), Gotu (calendar days).
 
 ## Khmer typesetting rules this codebase follows
 

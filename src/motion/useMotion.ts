@@ -127,6 +127,19 @@ export function useMotion(deps: unknown[] = []) {
         ),
       )
 
+      // a slow 3D sway — the parent supplies the perspective
+      document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((el) =>
+        loop(
+          el,
+          [
+            { transform: 'rotateX(6deg) rotateY(-11deg) translateZ(0px)' },
+            { transform: 'rotateX(-2deg) rotateY(0deg) translateZ(14px)', offset: 0.5 },
+            { transform: 'rotateX(6deg) rotateY(11deg) translateZ(0px)' },
+          ],
+          { duration: 7600, direction: 'alternate' },
+        ),
+      )
+
       document.querySelectorAll('[data-glow]').forEach((el) =>
         loop(
           el,

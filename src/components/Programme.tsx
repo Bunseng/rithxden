@@ -1,4 +1,4 @@
-import { Lines, MapButton, PictureSlot, TitleBanner } from './bits'
+import { Lines, MapButton, TitleBanner } from './bits'
 import { programme, venue, words } from '../data/wedding'
 import paper from '../assets/site/paper.webp'
 
@@ -9,6 +9,7 @@ import pMonk from '../assets/site/p_monk.svg'
 import pHairCut from '../assets/site/p_hair_cut.svg'
 import pLunch from '../assets/site/p_lunch.svg'
 import pDinner from '../assets/site/p_dinner.svg'
+import familyCeremony from '../assets/site/family_ceremony_icon_transparent.png'
 
 const ICONS: Record<string, string> = {
   p_ab13: pAb13,
@@ -18,6 +19,7 @@ const ICONS: Record<string, string> = {
   p_hair_cut: pHairCut,
   p_lunch: pLunch,
   p_dinner: pDinner,
+  family_ceremony: familyCeremony,
 }
 
 export function Programme() {
@@ -62,23 +64,10 @@ export function Programme() {
         >
           {programme.map((rite) => (
             <div key={rite.time} data-reveal="left" style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
-              {rite.icon ? (
-                <img
-                  src={ICONS[rite.icon]}
-                  alt=""
-                  aria-hidden="true"
-                  style={{ flex: '0 0 auto', width: 56, height: 56 }}
-                />
-              ) : (
-                // the 10:00 row has no line icon — the original leaves a
-                // bordered slot for a photo the couple supply themselves
-                <PictureSlot
-                  caption="រូប"
-                  src="/photos/icon-1000.png"
-                  fit="contain"
-                  background="transparent"
-                  color="#4d4f3e"
-                  fontSize={11}
+              {rite.framed ? (
+                // the wide drawing keeps the bordered slot the original
+                // design reserved for this row
+                <span
                   style={{
                     flex: '0 0 auto',
                     width: 56,
@@ -86,7 +75,25 @@ export function Programme() {
                     border: '1px solid #4d4f3e',
                     borderRadius: 8,
                     boxSizing: 'border-box',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    overflow: 'hidden',
                   }}
+                >
+                  <img
+                    src={ICONS[rite.icon]}
+                    alt=""
+                    aria-hidden="true"
+                    style={{ width: '100%', height: '100%', objectFit: 'contain', padding: 3, boxSizing: 'border-box' }}
+                  />
+                </span>
+              ) : (
+                <img
+                  src={ICONS[rite.icon]}
+                  alt=""
+                  aria-hidden="true"
+                  style={{ flex: '0 0 auto', width: 56, height: 56 }}
                 />
               )}
               <div>
