@@ -8,10 +8,11 @@ import { Programme } from './components/Programme'
 import { ThankYou } from './components/ThankYou'
 import { GiftQr } from './components/GiftQr'
 import { useMotion } from './motion/useMotion'
+import { MusicProvider } from './motion/MusicProvider'
 import olive from './assets/site/olive.webp'
 import './styles/global.css'
 
-export default function App() {
+function Shell() {
   const [opened, setOpened] = useState(false)
 
   // Re-run the whole motion pass once the invitation mounts: an
@@ -57,7 +58,7 @@ export default function App() {
           }}
         >
           <InvitationCard />
-          <SaveTheDate autoplay />
+          <SaveTheDate />
           <Gallery />
           <ColoursVenue />
           <Programme />
@@ -66,5 +67,13 @@ export default function App() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function App() {
+  return (
+    <MusicProvider>
+      <Shell />
+    </MusicProvider>
   )
 }

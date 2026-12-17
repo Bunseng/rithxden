@@ -85,6 +85,7 @@ export function PictureSlot({
   color = '#5a5a50',
   fontSize = 13,
   style,
+  onOpen,
 }: {
   caption: string
   src?: string
@@ -94,10 +95,27 @@ export function PictureSlot({
   color?: string
   fontSize?: number
   style?: CSSProperties
+  /** When given, the slot becomes a button that opens the full-screen view. */
+  onOpen?: () => void
 }) {
+  const interactive = !!onOpen && !!src
   return (
     <div
       data-reveal="zoom"
+      role={interactive ? 'button' : undefined}
+      tabIndex={interactive ? 0 : undefined}
+      aria-label={interactive ? caption : undefined}
+      onClick={onOpen}
+      onKeyDown={
+        interactive
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                onOpen()
+              }
+            }
+          : undefined
+      }
       style={{
         position: 'relative',
         overflow: 'hidden',
@@ -109,6 +127,7 @@ export function PictureSlot({
         justifyContent: 'center',
         color,
         fontSize,
+        cursor: interactive ? 'zoom-in' : undefined,
         ...style,
       }}
     >

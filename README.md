@@ -26,10 +26,24 @@ section for section: the same layout values, assets, palette and motion.
 - `src/assets/site/` — the original's artwork: shield logos, garlands, banner frames, ritual icons, paper textures
 - `assets-src/` — photo originals; not served
 
+## Music
+
+Played from YouTube, not local files — see `src/data/wedding.ts`'s `tracks`.
+Each entry's `youtube` field takes a watch URL, a youtu.be link or a bare
+11-character id. A track with `youtube: null` is skipped entirely, and the
+"next" button only appears once two tracks are playable.
+
+The player is built on the YouTube IFrame API and mounted in `MusicProvider`
+at the top of the tree, so the iframe is ready while the cover is still up:
+`playVideo()` only counts as user-initiated when it is called from inside the
+tap itself. Two things to know: Telegram's and Messenger's in-app browsers
+sometimes refuse to start a YouTube iframe at all (the controls stay usable),
+and YouTube's API terms expect a visible player rather than a hidden one.
+
 ## Still needed before this goes live
 
-1. **Music.** `public/music/soulmate.mp3` and `public/music/its-you.mp3`.
-   The player is wired to both titles; without the files it stays at `0:00 / --:--`.
+1. **A link for "It's You - HENRY"** if you want a second track; only
+   "Soulmate - OLICA x NICK IT" has one today.
 2. **Photos.** The gallery has twelve slots by design; only eight photographs
    exist, so they cycle. Add more to `assets-src/photos/` and run `npm run photos`.
 3. **`public/photos/icon-1000.png`** — the 10:00 ceremony row's own picture.

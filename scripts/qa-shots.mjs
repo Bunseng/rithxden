@@ -132,6 +132,51 @@ async function run() {
       if (!seen.has(c.text)) { seen.add(c.text); note(vp.name, `clipped Khmer "${c.text}" h=${c.h} lh=${c.lh}`) }
     }
 
+    // ---- the full-screen photo viewer ----
+    const tile = page.locator('#invite [role="button"][aria-label^="រូបភាព"]').first()
+    if ((await tile.count()) === 0) {
+      note(vp.name, 'gallery photos are not clickable')
+    } else {
+      await tile.scrollIntoViewIfNeeded()
+      await tile.click()
+      await page.waitForTimeout(900)
+      await page.screenshot({ path: path.join(dir, '08-lightbox.png') })
+
+      const fit = await page.evaluate(() => {
+        const img = document.querySelector('[data-lb-photo]')
+        if (!img) return null
+        const r = img.getBoundingClientRect()
+        return {
+          w: Math.round(r.width), h: Math.round(r.height),
+          top: Math.round(r.top), bottom: Math.round(r.bottom),
+          vh: window.innerHeight, vw: window.innerWidth,
+        }
+      })
+      if (!fit) note(vp.name, 'lightbox opened but shows no photo')
+      else {
+        if (fit.bottom > fit.vh + 1 || fit.top < -1) {
+          note(vp.name, `lightbox photo overflows vertically: ${fit.top}..${fit.bottom} of ${fit.vh}`)
+        }
+        if (fit.w < 40 || fit.h < 40) note(vp.name, `lightbox photo collapsed to ${fit.w}x${fit.h}`)
+      }
+
+      // paging and dismissal
+      await page.keyboard.press('ArrowRight')
+      await page.waitForTimeout(500)
+      const counter = await page.evaluate(() => {
+        const el = [...document.querySelectorAll('[role="dialog"] p')].pop()
+        return el?.textContent?.trim() ?? null
+      })
+      // the test opens the FIRST tile, so one press forward is slot 2
+      if (counter !== '2 / 12') note(vp.name, `arrow key did not advance: counter is ${counter}`)
+
+      await page.keyboard.press('Escape')
+      await page.waitForTimeout(400)
+      if (await page.locator('[role="dialog"]').count()) note(vp.name, 'Escape did not close the viewer')
+      const locked = await page.evaluate(() => document.body.style.overflow)
+      if (locked === 'hidden') note(vp.name, 'page scroll left locked after closing the viewer')
+    }
+
     // every photo slot should have resolved to a real image
     const empty = await page.evaluate(() => {
       const out = []

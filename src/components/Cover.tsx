@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Butterflies, type ButterflySpec } from './Butterfly'
+import { useMusic } from '../motion/useMusic'
 import { couple, words } from '../data/wedding'
 import olive from '../assets/site/olive.webp'
 import pka from '../assets/site/pka.svg'
@@ -15,9 +16,13 @@ const BUTTERFLIES: ButterflySpec[] = [
 
 export function Cover({ onOpen }: { onOpen: () => void }) {
   const [leaving, setLeaving] = useState(false)
+  const music = useMusic()
 
   const open = () => {
     if (leaving) return
+    // Synchronously, inside the tap: a YouTube player started any later than
+    // this is treated as programmatic and blocked by the autoplay policy.
+    music.play()
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     if (reduce) {
       onOpen()

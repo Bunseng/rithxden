@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { Butterflies, type ButterflySpec } from './Butterfly'
+import { Lightbox } from './Lightbox'
 import { PictureSlot, TitleBanner } from './bits'
 import { gallerySlots, words } from '../data/wedding'
 import { photos, src as photoSrc } from '../data/gallery'
@@ -15,13 +17,23 @@ const BUTTERFLIES: ButterflySpec[] = [
  * into assets-src/photos and re-run `npm run photos` and this fills out.
  */
 const photoFor = (i: number) => (photos.length ? photoSrc(photos[i % photos.length], 1280) : undefined)
+/** The viewer gets the largest rendition, not the grid-sized one. */
+const fullFor = (i: number) => photoSrc(photos[i % photos.length], 2000)
 
 const COL: React.CSSProperties = { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }
 
 export function Gallery() {
+  const [open, setOpen] = useState<number | null>(null)
+
+  // Every slot in reading order, so the viewer pages through the grid the
+  // way it is laid out rather than the order the photos happen to be in.
+  const full = gallerySlots.map((_, i) => fullFor(i))
+
   const slot = (i: number) => {
     const s = gallerySlots[i]
-    return <PictureSlot key={i} caption={s.caption} ratio={s.ratio} src={photoFor(i)} />
+    return (
+      <PictureSlot key={i} caption={s.caption} ratio={s.ratio} src={photoFor(i)} onOpen={() => setOpen(i)} />
+    )
   }
 
   return (
@@ -79,6 +91,10 @@ export function Gallery() {
           {slot(11)}
         </div>
       </div>
+
+      {open !== null && photos.length > 0 && (
+        <Lightbox photos={full} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />
+      )}
     </section>
   )
 }

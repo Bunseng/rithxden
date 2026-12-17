@@ -149,9 +149,23 @@ export const gallerySlots = [
   { caption: 'រូបភាព ១២', ratio: '412 / 200', group: 'full2', col: 0 },
 ] as const
 
+/**
+ * Played from YouTube rather than local files. `youtube` takes a watch URL,
+ * a youtu.be link or a bare 11-character id — see toVideoId().
+ *
+ * A track with `youtube: null` is skipped entirely: it never appears in the
+ * player and the "next" button only shows once two tracks are playable.
+ */
 export const tracks = [
-  { title: 'Soulmate - OLICA x NICK IT', src: '/music/soulmate.mp3' },
-  { title: "It's You - HENRY", src: '/music/its-you.mp3' },
+  {
+    // verified: "OLICA x NICK IT - Soulmate [Official Audio] (Richie and Jade)"
+    title: 'Soulmate - OLICA x NICK IT',
+    youtube: 'https://www.youtube.com/watch?v=iqHvGt_vMZc',
+  },
+  {
+    title: "It's You - HENRY",
+    youtube: null,
+  },
 ]
 
 export const gift = {
