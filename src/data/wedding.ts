@@ -95,7 +95,7 @@ export const venue = {
 /** Each swatch names a fabric photograph; see FABRICS in ColoursVenue. */
 export const colours = [
   { label: 'ពណ៌ពេលព្រឹក :', text: 'ពណ៌សូកូឡា នឹងពណ៌ទឹកដោះគោ', swatches: ['chocolate', 'cream'] },
-  { label: 'ពណ៌ពេលល្ងាច :', text: 'ពណ៌សូកូឡា នឹងពណ៌ទឹកដោះគោ', swatches: ['camel', 'cream'] },
+  { label: 'ពណ៌ពេលល្ងាច :', text: 'ពណ៌ត្នោតស្រាល នឹង ពណ៌ទឹកដោះគោ', swatches: ['camel', 'cream'] },
 ] as const
 
 export const calendar = {

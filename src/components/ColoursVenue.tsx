@@ -86,7 +86,7 @@ export function ColoursVenue() {
                   key={s}
                   style={{
                     width: 87,
-                    height: 22,
+                    height: 42,
                     borderRadius: 3,
                     backgroundImage: `url(${FABRICS[s]})`,
                     backgroundSize: 'cover',
