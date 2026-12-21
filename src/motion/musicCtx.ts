@@ -1,7 +1,11 @@
 import { createContext } from 'react'
 
 export type Music = {
-  title: string
+  /** Every track in the playlist, in order. */
+  titles: string[]
+  /** Which one is loaded. */
+  index: number
+  select: (i: number) => void
   ready: boolean
   playing: boolean
   time: string

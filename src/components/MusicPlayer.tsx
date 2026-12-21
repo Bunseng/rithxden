@@ -16,13 +16,40 @@ const ICON_BTN: React.CSSProperties = {
 
 /** The cream control bar. The player itself lives in MusicProvider. */
 export function MusicPlayer() {
-  const { title, playing, time, toggle, next, hasNext } = useMusic()
+  const { titles, index, select, playing, time, toggle, next, hasNext } = useMusic()
 
   return (
     <>
-      <p data-reveal="up" style={{ margin: '16px 0 0', fontSize: 18, fontWeight: 700 }}>
-        {title}
-      </p>
+      {/* the whole playlist, the playing one picked out; tapping a title
+          switches to it */}
+      <ul
+        data-reveal="up"
+        style={{ listStyle: 'none', margin: '16px 0 0', padding: 0, display: 'grid', gap: 2 }}
+      >
+        {titles.map((t, i) => (
+          <li key={t}>
+            <button
+              type="button"
+              onClick={() => select(i)}
+              aria-current={i === index ? 'true' : undefined}
+              style={{
+                border: 0,
+                background: 'none',
+                padding: '1px 4px',
+                font: 'inherit',
+                cursor: 'pointer',
+                fontSize: i === index ? 18 : 15,
+                fontWeight: i === index ? 700 : 500,
+                lineHeight: 1.5,
+                color: i === index ? '#fdffca' : '#fdffca',
+                opacity: i === index ? 1 : 0.6,
+              }}
+            >
+              {t}
+            </button>
+          </li>
+        ))}
+      </ul>
 
       <div
         data-reveal="zoom"

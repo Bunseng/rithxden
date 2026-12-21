@@ -138,7 +138,7 @@ async function run() {
     for (let i = 0; i < count; i++) {
       const sec = page.locator('#invite section').nth(i)
       await sec.scrollIntoViewIfNeeded()
-      await page.waitForTimeout(1300) // let the reveals play
+      await page.waitForTimeout(2500) // reveals run 1550ms plus up to 750ms of stagger
       await page.screenshot({ path: path.join(dir, `0${i + 1}-${SECTIONS[i] ?? i}.png`) })
 
       if ((await page.evaluate('document.documentElement.scrollWidth')) > vp.width + 1) {

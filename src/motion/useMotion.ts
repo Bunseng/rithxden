@@ -27,7 +27,15 @@ const OFFSETS: Record<string, string> = {
 }
 
 /** Slower than the original 900ms — the rise should be unhurried. */
-const REVEAL_MS = 1250
+const REVEAL_MS = 1550
+
+/**
+ * Each section's items come in one after another, the way the cover's do
+ * with its hand-written delays, rather than all at once. Capped so that
+ * scrolling fast never leaves an item waiting a noticeable age.
+ */
+const STEP_MS = 150
+const MAX_STEP = 5
 
 export function useMotion(deps: unknown[] = []) {
   useEffect(() => {
@@ -61,7 +69,8 @@ export function useMotion(deps: unknown[] = []) {
                 ],
                 {
                   duration: REVEAL_MS,
-                  delay: +(el.dataset.delay || 0),
+                  // an element's own delay wins; otherwise it waits its turn
+                  delay: +(el.dataset.delay || 0) + +(el.dataset.seq || 0) * STEP_MS,
                   easing: 'cubic-bezier(.2,.7,.2,1)',
                   fill: 'backwards',
                 },
@@ -71,6 +80,13 @@ export function useMotion(deps: unknown[] = []) {
           },
           { threshold: 0 },
         )
+        // number the items within each section so they can come in in order
+        for (const sec of document.querySelectorAll('#cover, #invite section')) {
+          const items = sec.querySelectorAll<HTMLElement>('[data-reveal]')
+          items.forEach((el, i) => {
+            if (!el.dataset.delay) el.dataset.seq = String(Math.min(i, MAX_STEP))
+          })
+        }
         document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => io?.observe(el))
       }
 
@@ -134,7 +150,7 @@ export function useMotion(deps: unknown[] = []) {
             { transform: base(el) + 'scale(1)', offset: 0.6 },
             { transform: base(el) + 'scale(1)' },
           ],
-          { duration: 1800 },
+          { duration: 2600 },
         ),
       )
 
@@ -158,7 +174,7 @@ export function useMotion(deps: unknown[] = []) {
             { boxShadow: '0 0 0 0 rgba(253, 255, 202, 0.55)' },
             { boxShadow: '0 0 0 10px rgba(253, 255, 202, 0)' },
           ],
-          { duration: 2400, easing: 'ease-out' },
+          { duration: 3200, easing: 'ease-out' },
         ),
       )
     }

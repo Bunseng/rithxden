@@ -44,6 +44,16 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     advance(!(audio.current?.paused ?? true))
   }, [advance])
 
+  /** Picking a title straight from the list. */
+  const select = useCallback((i: number) => {
+    failures.current = 0
+    const wasPlaying = !(audio.current?.paused ?? true)
+    setCur(i)
+    setReady(false)
+    setTime('0:00 / --:--')
+    if (wasPlaying) queueMicrotask(() => audio.current?.play().catch(() => setPlaying(false)))
+  }, [])
+
   const showTime = useCallback(() => {
     const a = audio.current
     if (!a) return
@@ -63,8 +73,19 @@ export function MusicProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => ({ title: track.title, ready, playing, time, toggle, next, play, hasNext: tracks.length > 1 }),
-    [track.title, ready, playing, time, toggle, next, play],
+    () => ({
+      titles: tracks.map((t) => t.title),
+      index: cur,
+      select,
+      ready,
+      playing,
+      time,
+      toggle,
+      next,
+      play,
+      hasNext: tracks.length > 1,
+    }),
+    [cur, select, ready, playing, time, toggle, next, play],
   )
 
   return (

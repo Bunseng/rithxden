@@ -24,7 +24,17 @@ export function ThankYou() {
     >
       <Butterflies specs={BUTTERFLIES} />
 
-      <TitleBanner frame="tall" color="#f6c400" width={430} height={92} fontSize={18} fontWeight={400} padding="0 14%">
+      <TitleBanner
+        frame="tall"
+        color="#f6c400"
+        width={430}
+        // 478.09 / 102.64 — the frame artwork's own ratio, so the end
+        // caps keep their shape on a narrow phone
+        aspect={4.658}
+        fontSize="clamp(16px, 4.9vw, 23px)"
+        fontWeight={700}
+        padding="0 11%"
+      >
         <Lines lines={words.thanksHeading} />
       </TitleBanner>
 

@@ -24,6 +24,7 @@ export function TitleBanner({
   children,
   width = 302,
   height = 50,
+  aspect,
   fontSize = 22,
   fontWeight = 700,
   style,
@@ -34,7 +35,13 @@ export function TitleBanner({
   children: ReactNode
   width?: number | string
   height?: number
-  fontSize?: number
+  /**
+   * Width / height of the frame artwork. Given, the banner keeps that
+   * ratio instead of a fixed height, so the decorative end caps are not
+   * squashed when the frame is narrower than its design width.
+   */
+  aspect?: number
+  fontSize?: number | string
   fontWeight?: number
   style?: CSSProperties
   padding?: string
@@ -46,7 +53,7 @@ export function TitleBanner({
         position: 'relative',
         width,
         maxWidth: '100%',
-        height,
+        ...(aspect ? { aspectRatio: String(aspect) } : { height }),
         boxSizing: 'border-box',
         padding,
         display: 'flex',
