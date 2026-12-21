@@ -15,7 +15,8 @@ section for section: the same layout values, assets, palette and motion.
 | `npm run dev` | dev server on :5199 |
 | `npm run build` | production build |
 | `npm run photos` | re-encode `assets-src/photos/` to WebP (640/1280/2000), strip GPS/EXIF, regenerate `src/data/gallery.ts` |
-| `npm run guests` | rebuild `src/data/guests.ts` from `assets-src/guests.xlsx` and print each guest's link |
+| `npm run guests:template` | write a blank `assets-src/guests.xlsx` to fill in |
+| `npm run guests` | rebuild `src/data/guests.ts` from that sheet, write each link back into it, and print them |
 | `npm run og` | re-render the link-preview thumbnail (`public/og.jpg`) from `OgCard` |
 | `npm run qa` | Playwright screenshots at 320×568, 390×844, 740×360, 1280×800 + layout assertions → `qa-shots/` |
 | `npm run lint` / `npm run typecheck` | oxlint / tsc |
@@ -51,12 +52,16 @@ Each guest opens `/?to=<id>` and sees their own name on the cover, in the
 box the printed card leaves for it. Without `?to=` the cover simply omits
 that line, so the plain link still works for anyone.
 
-Put the spreadsheet at `assets-src/guests.xlsx` and run `npm run guests`.
+Run `npm run guests:template` for a blank `assets-src/guests.xlsx`, fill in
+the names, then run `npm run guests`. Each guest's link is written back
+into the sheet's `link` column as a clickable hyperlink, so the spreadsheet
+itself is what you copy from when sending invitations.
 It needs one column of names, headed any of `name` / `guest` / `ឈ្មោះ` /
 `ភ្ញៀវ`; optional `title` (លោក / លោកស្រី …) and `id` columns are picked up
 too. Without an `id` column each row gets `g1`, `g2`, … in sheet order, so
 adding rows later never changes an existing guest's link. The script prints
-every link when it finishes.
+every link when it finishes. The address comes from `site.url` in
+`src/data/wedding.ts`, or set `SITE_URL` to override it.
 
 The name is only ever looked up by id in the bundled list — never read out
 of the URL — so a hand-edited link cannot put arbitrary text on the cover.

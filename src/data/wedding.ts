@@ -179,5 +179,5 @@ export const contact = {
 }
 
 export const site = {
-  url: 'https://rith-den.vercel.app',
+  url: 'https://rithxden.vercel.app',
 }

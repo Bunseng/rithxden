@@ -12,7 +12,8 @@
     "qa": "node scripts/qa-shots.mjs",
     "typecheck": "tsc -b",
     "og": "node scripts/build-og.mjs",
-    "guests": "node scripts/build-guests.mjs"
+    "guests": "node scripts/build-guests.mjs",
+    "guests:template": "node scripts/make-guests-template.mjs"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.0",

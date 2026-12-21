@@ -2,9 +2,6 @@
 //
 // Each guest opens the invitation at /?to=<id> and sees their own name on
 // the cover. Without ?to= the cover simply omits the name line.
-//
-// These two rows are placeholders so the feature can be seen working.
-// Running the script against the real spreadsheet replaces the whole file.
 export type Guest = {
   id: string
   name: string
@@ -13,6 +10,19 @@ export type Guest = {
 }
 
 export const guests: Guest[] = [
-  { id: 'g1', name: 'សុខ ដារ៉ា', title: 'លោក' },
-  { id: 'g2', name: 'ចាន់ សុភា', title: 'លោកស្រី' }
+  {
+    "id": "g1",
+    "name": "សុខ ដារ៉ា",
+    "title": "លោក"
+  },
+  {
+    "id": "g2",
+    "name": "ចាន់ សុភា",
+    "title": "លោកស្រី"
+  },
+  {
+    "id": "g3",
+    "name": "Alex Hun",
+    "title": "Mr."
+  }
 ]
