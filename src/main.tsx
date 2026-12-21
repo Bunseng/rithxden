@@ -17,9 +17,8 @@ import '@fontsource/inria-serif/latin-400.css'
 import '@fontsource/inria-serif/latin-700.css'
 import '@fontsource/julius-sans-one/latin-400.css'
 
-// the three display faces the design uses for single elements
+// the display faces the design uses for single elements
 import '@fontsource/grape-nuts/latin-400.css'
-import '@fontsource/jersey-20/latin-400.css'
 import '@fontsource/gotu/latin-400.css'
 
 import App from './App'

@@ -30,7 +30,7 @@ export function Programme() {
         overflow: 'hidden',
         minHeight: 887,
         boxSizing: 'border-box',
-        padding: '22px 0 28px',
+        padding: '58px 0 78px',
         background: '#f4f3ef',
       }}
     >
@@ -42,11 +42,11 @@ export function Programme() {
       />
 
       <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <TitleBanner frame="dkgold" color="#b39800" fontSize={24}>
+        <TitleBanner frame="dkgold" color="#a07f00" fontSize={24}>
           {words.programmeHeading}
         </TitleBanner>
 
-        <p data-reveal="up" style={{ margin: '12px 0 0', fontSize: 18, fontWeight: 500, color: '#b39800' }}>
+        <p data-reveal="up" style={{ margin: '12px 0 0', fontSize: 18, fontWeight: 500, color: '#a07f00' }}>
           {words.dateLine}
         </p>
 
@@ -110,7 +110,9 @@ export function Programme() {
           {venue.programmeLine}
         </p>
 
-        <MapButton href={venue.mapsUrl} background="#475900" color="#fdffca" />
+        <div style={{ marginTop: 14 }}>
+          <MapButton href={venue.mapsUrl} background="#475900" color="#fdffca" />
+        </div>
       </div>
     </section>
   )

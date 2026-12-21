@@ -12,13 +12,22 @@ import { useEffect } from 'react'
  * elements that did not exist when it was created.
  */
 
+/**
+ * Every section reveals the same way the front page does: rising from
+ * below. The named variants are kept so existing markup still reads, but
+ * they all resolve to the same movement.
+ */
+const RISE = 'translateY(34px)'
 const OFFSETS: Record<string, string> = {
-  up: 'translateY(32px)',
-  left: 'translateX(-40px)',
-  right: 'translateX(40px)',
-  zoom: 'scale(0.9)',
-  fade: 'translateY(0)',
+  up: RISE,
+  left: RISE,
+  right: RISE,
+  zoom: RISE,
+  fade: RISE,
 }
+
+/** Slower than the original 900ms — the rise should be unhurried. */
+const REVEAL_MS = 1250
 
 export function useMotion(deps: unknown[] = []) {
   useEffect(() => {
@@ -44,17 +53,19 @@ export function useMotion(deps: unknown[] = []) {
               const el = en.target as HTMLElement
               io?.unobserve(el)
               const b = base(el)
-              el.animate(
+              anims.push(
+                el.animate(
                 [
                   { opacity: 0, transform: b + (OFFSETS[el.dataset.reveal ?? 'up'] || OFFSETS.up), filter: 'blur(4px)' },
                   { opacity: 1, transform: b + 'none', filter: 'blur(0)' },
                 ],
                 {
-                  duration: 900,
+                  duration: REVEAL_MS,
                   delay: +(el.dataset.delay || 0),
                   easing: 'cubic-bezier(.2,.7,.2,1)',
                   fill: 'backwards',
                 },
+                ),
               )
             }
           },
@@ -155,7 +166,10 @@ export function useMotion(deps: unknown[] = []) {
     const stop = () => {
       io?.disconnect()
       io = null
-      document.getAnimations?.().forEach((a) => a.cancel())
+      // Only what this hook started. document.getAnimations() would also
+      // cancel CSS animations belonging to components (the walking couple,
+      // the lightbox), which never restart once cancelled.
+      anims.forEach((a) => a.cancel())
       anims = []
     }
 

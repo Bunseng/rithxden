@@ -15,7 +15,7 @@ export function ThankYou() {
         position: 'relative',
         minHeight: 646,
         boxSizing: 'border-box',
-        padding: '41px 16px 32px',
+        padding: '62px 16px 78px',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -24,7 +24,7 @@ export function ThankYou() {
     >
       <Butterflies specs={BUTTERFLIES} />
 
-      <TitleBanner frame="plain" color="#ffd70f" width={400} height={112} fontSize={18} fontWeight={400} padding="0 16%">
+      <TitleBanner frame="tall" color="#f6c400" width={430} height={92} fontSize={18} fontWeight={400} padding="0 14%">
         <Lines lines={words.thanksHeading} />
       </TitleBanner>
 
@@ -41,7 +41,7 @@ export function ThankYou() {
         src={pkaGold}
         alt=""
         aria-hidden="true"
-        style={{ width: '82%', height: 'auto', marginTop: 28 }}
+        style={{ width: '82%', height: 'auto', marginTop: 64 }}
       />
     </section>
   )

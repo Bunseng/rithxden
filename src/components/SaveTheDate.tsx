@@ -41,7 +41,7 @@ export function SaveTheDate() {
         position: 'relative',
         minHeight: 767,
         boxSizing: 'border-box',
-        padding: '20px 16px 30px',
+        padding: '54px 16px 74px',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -86,20 +86,37 @@ export function SaveTheDate() {
 
       <MusicPlayer />
 
-      <p data-reveal="up" style={{ margin: '22px 0 0', fontSize: 20, fontWeight: 500 }}>
+      <p data-reveal="up" style={{ margin: '34px 0 0', fontSize: 20, fontWeight: 500 }}>
         {words.countdownHeading}
       </p>
-      <p
+      <div
         data-reveal="up"
-        style={{ margin: '2px 0 0', fontFamily: "'Jersey 20', sans-serif", fontSize: 40, lineHeight: 1.2, color: '#fcffab' }}
+        style={{ display: 'flex', justifyContent: 'center', gap: 'clamp(10px, 4vw, 22px)', marginTop: 10 }}
       >
-        {[left.d, left.h, left.m, left.s].map((v, i) => (
-          <span key={i}>
-            {i > 0 && <span style={{ color: '#526600' }}> : </span>}
-            {v}
-          </span>
+        {[
+          { v: left.d, label: 'ថ្ងៃ' },
+          { v: left.h, label: 'ម៉ោង' },
+          { v: left.m, label: 'នាទី' },
+          { v: left.s, label: 'វិនាទី' },
+        ].map(({ v, label }) => (
+          <div key={label} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: 58 }}>
+            <span style={{ fontSize: 15, lineHeight: 1.7, color: '#fdffca', opacity: 0.8 }}>{label}</span>
+            <span
+              style={{
+                fontFamily: "'Inria Serif', serif",
+                fontWeight: 700,
+                fontSize: 42,
+                lineHeight: 1.15,
+                color: '#f6c400',
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              {v}
+            </span>
+          </div>
         ))}
-      </p>
+      </div>
+
     </section>
   )
 }

@@ -42,7 +42,7 @@ export function Gallery() {
         position: 'relative',
         overflow: 'hidden',
         boxSizing: 'border-box',
-        padding: '20px 0 42px',
+        padding: '58px 0 78px',
         background: '#f4f3ef',
       }}
     >
@@ -55,7 +55,7 @@ export function Gallery() {
       />
 
       <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <TitleBanner frame="orange" color="#f29b1d" fontWeight={600}>
+        <TitleBanner frame="dkgold" color="#a07f00" fontWeight={600}>
           {words.galleryHeading}
         </TitleBanner>
 

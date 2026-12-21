@@ -16,7 +16,7 @@ const ICON_BTN: React.CSSProperties = {
 
 /** The cream control bar. The player itself lives in MusicProvider. */
 export function MusicPlayer() {
-  const { title, playing, time, toggle } = useMusic()
+  const { title, playing, time, toggle, next, hasNext } = useMusic()
 
   return (
     <>
@@ -75,9 +75,16 @@ export function MusicPlayer() {
 
           <span>{time}</span>
 
-          {/* one looping track — nothing to skip to, but the spacer keeps
-              the bar's original proportions */}
-          <span style={{ width: 24, height: 24 }} aria-hidden="true" />
+          {hasNext ? (
+            <button type="button" onClick={next} aria-label="បទបន្ទាប់" style={ICON_BTN}>
+              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+                <path d="M1 1.5l7 4.5-7 4.5z" fill="currentColor" />
+                <rect x="9" y="1.5" width="2" height="9" fill="currentColor" />
+              </svg>
+            </button>
+          ) : (
+            <span style={{ width: 24, height: 24 }} aria-hidden="true" />
+          )}
         </div>
       </div>
     </>

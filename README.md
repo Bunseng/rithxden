@@ -29,8 +29,9 @@ section for section: the same layout values, assets, palette and motion.
 
 ## Music
 
-One track, looped, from `public/music/wedding-song.mp3` — see `music` in
-`src/data/wedding.ts`. The `<audio>` element is owned by `MusicProvider` at
+A looping playlist — see `tracks` in `src/data/wedding.ts`. A track whose
+file is missing is skipped rather than stalling, but only until every track
+has been tried, so a playlist with no playable file cannot spin. The `<audio>` element is owned by `MusicProvider` at
 the top of the tree so it exists while the cover is still up: `play()` only
 counts as user-initiated when called from inside the tap itself, and an
 element created after the tap is blocked by the autoplay policy.
@@ -40,8 +41,8 @@ element created after the tap is blocked by the autoplay policy.
 1. **Four more photos.** The gallery has twelve slots by design; eight
    photographs exist, so they cycle. Add more to `assets-src/photos/` and run
    `npm run photos`.
-2. **A higher-resolution hand-drawn map** if you have one — the supplied
-   artwork is 290px wide, so it is a little soft on a high-DPI screen.
+2. **`public/music/its-you.mp3`** — "It's You - HENRY" is in the playlist
+   but has no file yet, so the player skips straight past it.
 
 ## Link preview
 
@@ -61,9 +62,13 @@ preview works on whatever domain the deployment lands on. Set
 - **Khmer and body text:** Google Sans, which has carried a Khmer subset
   since its OFL release in November 2025. Kantumruy Pro stays in the CSS
   stack as a local fallback but is no longer downloaded.
-- **English:** Inria Serif for display lines, Julius Sans One for body copy.
-- Three faces are used for single elements, as in the original design:
-  Grape Nuts (the signature), Jersey 20 (the countdown), Gotu (calendar days).
+- **English:** Inria Serif for display lines and the countdown numerals,
+  Julius Sans One for body copy.
+- Two faces are used for single elements: Grape Nuts (the signature) and
+  Gotu (the calendar days).
+- **One gold, from the logo:** `#f6c400` on the olive ground. On the pale
+  paper ground it drops to `#a07f00` — the same hue darkened, because
+  `#f6c400` on `#f4f3ef` is about 1.5:1 and unreadable.
 
 ## Khmer typesetting rules this codebase follows
 

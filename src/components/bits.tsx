@@ -3,8 +3,15 @@ import tfCream from '../assets/site/tf_cream.svg'
 import tfDkGold from '../assets/site/tf_dkgold.svg'
 import tfOrange from '../assets/site/tf_orange.svg'
 import titleFrame from '../assets/site/title_frame.svg'
+import titleFrame2 from '../assets/site/title_frame_2.svg'
 
-const FRAMES = { cream: tfCream, dkgold: tfDkGold, orange: tfOrange, plain: titleFrame }
+const FRAMES = {
+  cream: tfCream,
+  dkgold: tfDkGold,
+  orange: tfOrange,
+  plain: titleFrame,
+  tall: titleFrame2,
+}
 
 /**
  * A heading inside one of the banner frames with the floral end caps.

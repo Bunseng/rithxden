@@ -50,7 +50,9 @@ export function Cover({ onOpen }: { onOpen: () => void }) {
         alignItems: 'center',
         justifyContent: 'center',
         boxSizing: 'border-box',
-        padding: '120px 20px 80px',
+        // less below than above, so the block sits a touch higher than
+        // centre and clears the garland
+        padding: '92px 20px 132px',
         lineHeight: 1.5,
         background: '#5f720c',
         opacity: leaving ? 0 : 1,
@@ -94,7 +96,7 @@ export function Cover({ onOpen }: { onOpen: () => void }) {
       >
         <h1
           data-reveal="up"
-          style={{ margin: 0, fontSize: 'clamp(32px, 9vw, 50px)', fontWeight: 500, lineHeight: 1.2, color: '#ffda24' }}
+          style={{ margin: 0, fontSize: 'clamp(32px, 9vw, 50px)', fontWeight: 500, lineHeight: 1.2, color: '#f6c400' }}
         >
           {words.title}
         </h1>
@@ -126,14 +128,14 @@ export function Cover({ onOpen }: { onOpen: () => void }) {
         <p
           data-reveal="up"
           data-delay="800"
-          style={{ margin: '42px 0 0', fontSize: 'clamp(28px, 7.4vw, 39px)', fontWeight: 500, lineHeight: 1.6, color: '#f4d35e' }}
+          style={{ margin: '42px 0 0', fontSize: 'clamp(28px, 7.4vw, 39px)', fontWeight: 500, lineHeight: 1.6, color: '#f6c400' }}
         >
           {words.invite}
         </p>
         <p
           data-reveal="up"
           data-delay="900"
-          style={{ margin: '-4px 0 0', fontSize: 'clamp(24px, 6vw, 32px)', fontWeight: 500, lineHeight: 1.6, color: '#f4d35e' }}
+          style={{ margin: '-4px 0 0', fontSize: 'clamp(24px, 6vw, 32px)', fontWeight: 500, lineHeight: 1.6, color: '#f6c400' }}
         >
           {words.inviteGuests}
         </p>

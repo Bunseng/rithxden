@@ -6,8 +6,9 @@ export type Music = {
   playing: boolean
   time: string
   toggle: () => void
+  next: () => void
   play: () => void
-  audio: React.RefObject<HTMLAudioElement | null>
+  hasNext: boolean
 }
 
 export const MusicCtx = createContext<Music | null>(null)

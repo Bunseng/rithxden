@@ -3,7 +3,7 @@ import { calendar, colours, venue, words } from '../data/wedding'
 
 const Caret = () => (
   <svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true">
-    <path d="M8 0v10L0 5z" fill="#fcffa8" />
+    <path d="M8 0v10L0 5z" fill="#f6c400" />
   </svg>
 )
 
@@ -42,14 +42,14 @@ export function ColoursVenue() {
         position: 'relative',
         minHeight: 757,
         boxSizing: 'border-box',
-        padding: '12px 16px 14px',
+        padding: '56px 16px 76px',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         color: '#fdffca',
       }}
     >
-      <TitleBanner frame="plain" color="#ffd70f">
+      <TitleBanner frame="plain" color="#f6c400">
         {words.coloursHeading}
       </TitleBanner>
 
@@ -63,7 +63,7 @@ export function ColoursVenue() {
                 gap: 6,
                 marginTop: i === 0 ? 0 : 26,
                 fontSize: 18,
-                color: '#fcffa8',
+                color: '#f6c400',
               }}
             >
               <Caret />
@@ -79,7 +79,7 @@ export function ColoursVenue() {
         ))}
       </div>
 
-      <TitleBanner frame="plain" color="#ffd70f" style={{ marginTop: 44 }}>
+      <TitleBanner frame="plain" color="#f6c400" style={{ marginTop: 44 }}>
         {words.venueHeading}
       </TitleBanner>
 
@@ -97,7 +97,7 @@ export function ColoursVenue() {
 
       <div
         data-reveal="up"
-        style={{ marginTop: 50, display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 22 }}
+        style={{ marginTop: 62, display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 22 }}
       >
         <span style={{ fontSize: 34, lineHeight: 1.3 }}>{calendar.month}</span>
         <span style={{ fontFamily: "'Inria Serif', serif", fontSize: 32, fontWeight: 700 }}>{calendar.year}</span>

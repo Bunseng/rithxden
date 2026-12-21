@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { music } from '../data/wedding'
+import { tracks } from '../data/wedding'
 import { MusicCtx } from './musicCtx'
 
 const p2 = (n: number) => String(n).padStart(2, '0')
@@ -13,12 +13,36 @@ const fmt = (s: number) => `${Math.floor((s || 0) / 60)}:${p2(Math.floor(s || 0)
  * still on screen: play() only counts as user-initiated when it is called
  * from inside the tap itself, and an element created after the tap is
  * blocked by the autoplay policy.
+ *
+ * The playlist loops. A track whose file is missing is skipped rather than
+ * stalling — but only until every track has been tried, so a playlist with
+ * no playable file at all cannot spin.
  */
 export function MusicProvider({ children }: { children: ReactNode }) {
   const audio = useRef<HTMLAudioElement>(null)
+  const failures = useRef(0)
+  const [cur, setCur] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [ready, setReady] = useState(false)
   const [time, setTime] = useState('0:00 / --:--')
+
+  const track = tracks[cur] ?? tracks[0]
+
+  const advance = useCallback((wasPlaying: boolean) => {
+    setCur((c) => (c + 1) % tracks.length)
+    setReady(false)
+    setTime('0:00 / --:--')
+    if (wasPlaying) {
+      // the new src lands after this render
+      queueMicrotask(() => audio.current?.play().catch(() => setPlaying(false)))
+    }
+  }, [])
+
+  /** The skip button: a deliberate move, so the failure count resets. */
+  const next = useCallback(() => {
+    failures.current = 0
+    advance(!(audio.current?.paused ?? true))
+  }, [advance])
 
   const showTime = useCallback(() => {
     const a = audio.current
@@ -39,8 +63,8 @@ export function MusicProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => ({ title: music.title, ready, playing, time, toggle, play, audio }),
-    [ready, playing, time, toggle, play],
+    () => ({ title: track.title, ready, playing, time, toggle, next, play, hasNext: tracks.length > 1 }),
+    [track.title, ready, playing, time, toggle, next, play],
   )
 
   return (
@@ -48,10 +72,12 @@ export function MusicProvider({ children }: { children: ReactNode }) {
       {children}
       <audio
         ref={audio}
-        src={music.src}
-        loop
+        src={track.src}
         preload="none"
-        onPlay={() => setPlaying(true)}
+        onPlay={() => {
+          failures.current = 0
+          setPlaying(true)
+        }}
         onPause={() => setPlaying(false)}
         onTimeUpdate={showTime}
         onLoadedMetadata={() => {
@@ -59,10 +85,13 @@ export function MusicProvider({ children }: { children: ReactNode }) {
           showTime()
         }}
         onCanPlay={() => setReady(true)}
-        // a missing or unplayable file must not leave the UI stuck "playing"
+        onEnded={() => advance(true)}
         onError={() => {
-          setPlaying(false)
           setReady(false)
+          failures.current += 1
+          // stop once every track has failed, rather than cycling forever
+          if (failures.current < tracks.length) advance(true)
+          else setPlaying(false)
         }}
       />
     </MusicCtx.Provider>

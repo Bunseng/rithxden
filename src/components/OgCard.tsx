@@ -49,7 +49,7 @@ export function OgCard() {
           marginTop: 56, // the garland weights the top; this re-centres optically
         }}
       >
-        <p style={{ margin: 0, fontSize: 34, fontWeight: 500, lineHeight: 1.4, color: '#ffda24' }}>{words.title}</p>
+        <p style={{ margin: 0, fontSize: 34, fontWeight: 500, lineHeight: 1.4, color: '#f6c400' }}>{words.title}</p>
 
         <p style={{ margin: '26px 0 0', fontSize: 76, fontWeight: 500, lineHeight: 1.35, color: '#fdffca' }}>
           {couple.groom.name}

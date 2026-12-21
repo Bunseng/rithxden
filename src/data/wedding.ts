@@ -154,13 +154,13 @@ export const gallerySlots = [
 ] as const
 
 /**
- * Background music: a local file, looped. The title is the track the couple
- * named; the mp3 itself carries no ID3 tags to read it from.
+ * Background music. The playlist loops as a whole; a file that cannot be
+ * loaded is skipped rather than leaving the guest in silence.
  */
-export const music = {
-  title: 'Soulmate - OLICA x NICK IT',
-  src: '/music/wedding-song.mp3',
-}
+export const tracks = [
+  { title: 'Soulmate - OLICA x NICK IT', src: '/music/wedding-song.mp3' },
+  { title: "It's You - HENRY", src: '/music/its-you.mp3' },
+]
 
 export const gift = {
   /** Cropped to the KHQR card alone — the ABA header, footer and the
@@ -168,7 +168,7 @@ export const gift = {
   qr: '/gift/khqr.png',
   /** The crop's own aspect ratio, so the slot fills exactly and the QR is
    *  never cropped by object-fit. */
-  qrRatio: '760 / 1019',
+  qrRatio: '800 / 1066',
 }
 
 export const site = {
