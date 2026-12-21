@@ -43,7 +43,7 @@ export function InvitationCard() {
         <div data-reveal="up" data-delay="150" style={{ display: 'flex', width: '100%', marginTop: 16 }}>
           {[couple.groom, couple.bride].map((p) => (
             <div key={p.name} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-              <span style={{ fontSize: 18, color: '#a07f00' }}>{p.label}</span>
+              <span style={{ fontSize: 18, fontWeight: 500, color: '#a07f00' }}>{p.label}</span>
               <span style={{ fontSize: 'clamp(24px, 6vw, 28px)', fontWeight: 500, color: '#a07f00' }}>{p.name}</span>
             </div>
           ))}
