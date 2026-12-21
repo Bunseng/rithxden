@@ -6,7 +6,6 @@ import { guestFromUrl } from '../lib/guest'
 import olive from '../assets/site/olive.webp'
 import pka from '../assets/site/pka.svg'
 import andSvg from '../assets/site/and.svg'
-import tfCream from '../assets/site/tf_cream.svg'
 
 const BUTTERFLIES: ButterflySpec[] = [
   { dx: 80, dy: -60, left: '14%', top: '34%', w: 36, h: 32, a: '#fdffca', b: '#ffd70f', stroke: '#3b4708' },
@@ -51,12 +50,11 @@ export function Cover({ onOpen }: { onOpen: () => void }) {
         minHeight: '100vh',
         width: '100%',
         display: 'flex',
-        alignItems: 'center',
         justifyContent: 'center',
         boxSizing: 'border-box',
         // less below than above, so the block sits a touch higher than
         // centre and clears the garland
-        padding: '92px 20px 132px',
+        padding: 'clamp(54px, 11svh, 92px) 20px clamp(66px, 16svh, 132px)',
         lineHeight: 1.5,
         background: '#5f720c',
         opacity: leaving ? 0 : 1,
@@ -96,6 +94,8 @@ export function Cover({ onOpen }: { onOpen: () => void }) {
           textAlign: 'center',
           width: '100%',
           maxWidth: 560,
+          // not alignItems:center on the parent — see above
+          margin: 'auto 0',
         }}
       >
         <h1
@@ -108,7 +108,7 @@ export function Cover({ onOpen }: { onOpen: () => void }) {
         <p
           data-reveal="up"
           data-delay="250"
-          style={{ margin: '40px 0 0', fontSize: 'clamp(34px, 9vw, 48px)', fontWeight: 500, lineHeight: 1.6, color: '#fdffca' }}
+          style={{ margin: 'clamp(16px, 4svh, 40px) 0 0', fontSize: 'clamp(30px, 8.4vw, 48px)', fontWeight: 500, lineHeight: 1.6, color: '#fdffca' }}
         >
           {couple.groom.name}
         </p>
@@ -118,13 +118,13 @@ export function Cover({ onOpen }: { onOpen: () => void }) {
           data-delay="450"
           src={andSvg}
           alt="និង"
-          style={{ width: 166, height: 'auto', margin: '-2px 0' }}
+          style={{ width: 'clamp(126px, 42vw, 166px)', height: 'auto', margin: '-2px 0' }}
         />
 
         <p
           data-reveal="up"
           data-delay="600"
-          style={{ margin: 0, fontSize: 'clamp(34px, 9vw, 48px)', fontWeight: 500, lineHeight: 1.6, color: '#fdffca' }}
+          style={{ margin: 0, fontSize: 'clamp(30px, 8.4vw, 48px)', fontWeight: 500, lineHeight: 1.6, color: '#fdffca' }}
         >
           {couple.bride.name}
         </p>
@@ -132,42 +132,49 @@ export function Cover({ onOpen }: { onOpen: () => void }) {
         <p
           data-reveal="up"
           data-delay="800"
-          style={{ margin: '42px 0 0', fontSize: 'clamp(28px, 7.4vw, 39px)', fontWeight: 500, lineHeight: 1.6, color: '#f6c400' }}
+          style={{ margin: 'clamp(18px, 4.6svh, 42px) 0 0', fontSize: 'clamp(25px, 7vw, 39px)', fontWeight: 500, lineHeight: 1.6, color: '#f6c400' }}
         >
           {words.invite}
         </p>
         <p
           data-reveal="up"
           data-delay="900"
-          style={{ margin: '-4px 0 0', fontSize: 'clamp(24px, 6vw, 32px)', fontWeight: 500, lineHeight: 1.6, color: '#f6c400' }}
+          style={{ margin: '-4px 0 0', fontSize: 'clamp(21px, 5.6vw, 32px)', fontWeight: 500, lineHeight: 1.6, color: '#f6c400' }}
         >
           {words.inviteGuests}
         </p>
 
-        {/* the guest's own name, where the printed card leaves a box for
-            it. Omitted entirely when the link carries no ?to= id. */}
+        {/* The guest's own name, where the printed card leaves a box for
+            it to be written in. A double gold rule reads as a nameplate
+            rather than another button — the open button directly below
+            already owns the cream pill shape. Omitted entirely when the
+            link carries no ?to= id. */}
         {guest && (
           <div
             data-reveal="up"
             data-delay="1000"
             style={{
-              marginTop: 26,
-              padding: '9px 26px',
-              border: '1px solid rgba(246, 196, 0, 0.55)',
-              borderRadius: 3,
+              marginTop: 'clamp(14px, 3.4svh, 30px)',
               maxWidth: '100%',
+              padding: 4,
+              border: '1px solid rgba(246, 196, 0, 0.45)',
+              borderRadius: 6,
             }}
           >
-            <p style={{ margin: 0, fontSize: 'clamp(13px, 3.4vw, 15px)', lineHeight: 1.6, color: '#fdffca', opacity: 0.75 }}>
-              ជូនចំពោះ
-            </p>
             <p
               style={{
                 margin: 0,
+                padding: '11px clamp(22px, 7vw, 40px)',
+                border: '1px solid rgba(246, 196, 0, 0.3)',
+                borderRadius: 3,
+                background: 'rgba(20, 26, 6, 0.2)',
                 fontSize: 'clamp(20px, 5.6vw, 27px)',
                 fontWeight: 700,
-                lineHeight: 1.55,
-                color: '#f6c400',
+                lineHeight: 1.6,
+                color: '#fdffca',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
               }}
             >
               {[guest.title, guest.name].filter(Boolean).join(' ')}
@@ -175,49 +182,42 @@ export function Cover({ onOpen }: { onOpen: () => void }) {
           </div>
         )}
 
+        {/* The frame artwork is a thin banner — 471x78, a 6:1 ratio — so
+            forcing 26px Khmer into it squashed the end caps and left the
+            inner pill touching the rails. A cream pill inside a gold ring
+            echoes the nameplate above and scales at any width. */}
         <button
           type="button"
           id="btn-open"
-          data-reveal="zoom"
+          data-reveal="up"
           data-delay="1200"
           onClick={open}
           style={{
-            border: 'none',
+            marginTop: 'clamp(16px, 4svh, 40px)',
+            maxWidth: '100%',
+            padding: 4,
+            border: '1px solid rgba(246, 196, 0, 0.45)',
+            borderRadius: 999,
             background: 'transparent',
-            padding: 0,
             cursor: 'pointer',
             font: 'inherit',
-            position: 'relative',
-            marginTop: 54,
-            width: 292,
-            height: 47,
-            maxWidth: '100%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
           }}
         >
-          <img
-            src={tfCream}
-            alt=""
-            aria-hidden="true"
-            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
-          />
           <span
             data-glow=""
             style={{
-              position: 'relative',
-              width: 223,
-              height: 45,
-              maxWidth: '100%',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              borderRadius: 4,
+              minHeight: 48,
+              padding: '10px clamp(26px, 8vw, 42px)',
+              borderRadius: 999,
               background: '#fdffca',
-              fontSize: 26,
-              fontWeight: 500,
-              color: '#576b06',
+              fontSize: 'clamp(19px, 5.2vw, 24px)',
+              fontWeight: 600,
+              lineHeight: 1.7,
+              color: '#4a5c05',
+              whiteSpace: 'nowrap',
             }}
           >
             {words.openButton}

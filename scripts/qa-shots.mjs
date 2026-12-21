@@ -117,10 +117,60 @@ async function run() {
     const dir = path.join(OUT, vp.name)
     await mkdir(dir, { recursive: true })
 
+    // ---- the personalised cover ----
+    await page.goto(`${BASE}/?to=g1`, { waitUntil: 'networkidle' })
+    await page.waitForTimeout(3400) // the cover's own delays run to 1200ms + 1550ms
+    await page.screenshot({ path: path.join(dir, '00a-cover-guest.png') })
+    const plate = await page.evaluate(() => {
+      const el = document.querySelector('#cover [data-delay="1000"]')
+      if (!el) return null
+      const r = el.getBoundingClientRect()
+      return { text: el.textContent?.trim(), w: Math.round(r.width), vw: window.innerWidth, op: getComputedStyle(el).opacity }
+    })
+    // the cover must fit without the title sliding off the top
+    const fits = await page.evaluate(() => {
+      const h1 = document.querySelector('#cover h1')
+      const btn = document.getElementById('btn-open')
+      if (!h1 || !btn) return null
+      return {
+        top: Math.round(h1.getBoundingClientRect().top),
+        bottom: Math.round(btn.getBoundingClientRect().bottom),
+        vh: window.innerHeight,
+      }
+    })
+    if (fits) {
+      // The title must never be cut off, at any size — that is the bug a
+      // centred flex child causes when it outgrows its box.
+      if (fits.top < 0) note(vp.name, `guest cover: title clipped above the viewport (top ${fits.top})`)
+      // A sideways phone has ~360px of height; this much content cannot fit
+      // at a readable size, so there the cover scrolls on purpose.
+      if (fits.vh > 500 && fits.bottom > fits.vh + 1) {
+        note(vp.name, `guest cover: button below the fold (${fits.bottom} > ${fits.vh})`)
+      }
+      if (fits.vh <= 500) {
+        const scrollable = await page.evaluate(() => {
+          const c = document.getElementById('cover')
+          return c ? c.scrollHeight > c.clientHeight + 1 && getComputedStyle(c).overflowY !== 'hidden' : false
+        })
+        if (!scrollable) note(vp.name, 'guest cover overflows but cannot be scrolled')
+      }
+    }
+
+    if (!plate) note(vp.name, 'guest nameplate missing on /?to=g1')
+    else {
+      if (!plate.text) note(vp.name, 'guest nameplate is empty')
+      if (plate.w > plate.vw + 1) note(vp.name, `guest nameplate wider than the screen: ${plate.w} > ${plate.vw}`)
+      if (+plate.op < 0.99) note(vp.name, `guest nameplate never finished revealing (opacity ${plate.op})`)
+    }
+
+    // ---- the plain cover ----
     await page.goto(BASE, { waitUntil: 'networkidle' })
-    await page.waitForTimeout(1800) // cover reveals are staggered to 1.1s
+    await page.waitForTimeout(3400)
 
     await page.screenshot({ path: path.join(dir, '00-cover.png') })
+    if (await page.locator('#cover [data-delay="1000"]').count()) {
+      note(vp.name, 'the plain link should show no guest name')
+    }
     let a = await page.evaluate(AUDIT)
     if (a.docScrollW > a.vw + 1) note(vp.name, `cover scrolls sideways: ${a.docScrollW} > ${a.vw}`)
     for (const o of a.overflow) note(vp.name, `cover overflow ${o.sel} ${o.left}..${o.right}`)
