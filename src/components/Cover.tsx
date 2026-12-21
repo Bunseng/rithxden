@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Butterflies, type ButterflySpec } from './Butterfly'
 import { useMusic } from '../motion/useMusic'
 import { couple, words } from '../data/wedding'
+import { guestFromUrl } from '../lib/guest'
 import olive from '../assets/site/olive.webp'
 import pka from '../assets/site/pka.svg'
 import andSvg from '../assets/site/and.svg'
@@ -13,6 +14,9 @@ const BUTTERFLIES: ButterflySpec[] = [
   { dx: -60, dy: -50, left: '70%', top: '74%', w: 26, h: 23, a: '#fdffca', b: '#f4d35e', stroke: '#3b4708' },
   { dx: 60, dy: -40, left: '20%', top: '80%', w: 22, h: 19, a: '#f4d35e', b: '#fdffca', stroke: '#3b4708' },
 ]
+
+/** Resolved once: the link a guest opens does not change under them. */
+const guest = guestFromUrl()
 
 export function Cover({ onOpen }: { onOpen: () => void }) {
   const [leaving, setLeaving] = useState(false)
@@ -140,11 +144,42 @@ export function Cover({ onOpen }: { onOpen: () => void }) {
           {words.inviteGuests}
         </p>
 
+        {/* the guest's own name, where the printed card leaves a box for
+            it. Omitted entirely when the link carries no ?to= id. */}
+        {guest && (
+          <div
+            data-reveal="up"
+            data-delay="1000"
+            style={{
+              marginTop: 26,
+              padding: '9px 26px',
+              border: '1px solid rgba(246, 196, 0, 0.55)',
+              borderRadius: 3,
+              maxWidth: '100%',
+            }}
+          >
+            <p style={{ margin: 0, fontSize: 'clamp(13px, 3.4vw, 15px)', lineHeight: 1.6, color: '#fdffca', opacity: 0.75 }}>
+              ជូនចំពោះ
+            </p>
+            <p
+              style={{
+                margin: 0,
+                fontSize: 'clamp(20px, 5.6vw, 27px)',
+                fontWeight: 700,
+                lineHeight: 1.55,
+                color: '#f6c400',
+              }}
+            >
+              {[guest.title, guest.name].filter(Boolean).join(' ')}
+            </p>
+          </div>
+        )}
+
         <button
           type="button"
           id="btn-open"
           data-reveal="zoom"
-          data-delay="1100"
+          data-delay="1200"
           onClick={open}
           style={{
             border: 'none',
