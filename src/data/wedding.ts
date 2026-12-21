@@ -92,10 +92,11 @@ export const venue = {
   mapsUrl: 'https://maps.app.goo.gl/Bo6Bd8ZnMNhkHtFn9',
 }
 
+/** Each swatch names a fabric photograph; see FABRICS in ColoursVenue. */
 export const colours = [
-  { label: 'ពណ៌ពេលព្រឹក :', text: 'ពណ៌សូកូឡា នឹងពណ៌ទឹកដោះគោ', swatches: ['#4b2a0b', '#fdffca'] },
-  { label: 'ពណ៌ពេលល្ងាច :', text: 'ពណ៌សូកូឡា នឹងពណ៌ទឹកដោះគោ', swatches: ['#e0904a', '#fdffca'] },
-]
+  { label: 'ពណ៌ពេលព្រឹក :', text: 'ពណ៌សូកូឡា នឹងពណ៌ទឹកដោះគោ', swatches: ['chocolate', 'cream'] },
+  { label: 'ពណ៌ពេលល្ងាច :', text: 'ពណ៌សូកូឡា នឹងពណ៌ទឹកដោះគោ', swatches: ['camel', 'cream'] },
+] as const
 
 export const calendar = {
   month: 'មករា',
@@ -169,6 +170,12 @@ export const gift = {
   /** The crop's own aspect ratio, so the slot fills exactly and the QR is
    *  never cropped by object-fit. */
   qrRatio: '800 / 1066',
+}
+
+/** Who to ring about the day. */
+export const contact = {
+  heading: 'លេខទំនាក់ទំនងម្ចាស់កម្មវិធី',
+  numbers: ['089 499 788', '098 883 800'],
 }
 
 export const site = {

@@ -1,5 +1,15 @@
 import { MapButton, TitleBanner } from './bits'
 import { calendar, colours, venue, words } from '../data/wedding'
+import fabricChocolate from '../assets/site/fabric_chocolate.webp'
+import fabricCamel from '../assets/site/fabric_camel.webp'
+import fabricCream from '../assets/site/fabric_cream.webp'
+
+/** The cloth itself, in the swatch shape the flat colours used. */
+const FABRICS: Record<string, string> = {
+  chocolate: fabricChocolate,
+  camel: fabricCamel,
+  cream: fabricCream,
+}
 
 const Caret = () => (
   <svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true">
@@ -72,7 +82,18 @@ export function ColoursVenue() {
             <div style={{ paddingLeft: 62, marginTop: 2, fontSize: 16 }}>{c.text}</div>
             <div style={{ paddingLeft: 62, marginTop: 6, display: 'flex', gap: 34 }}>
               {c.swatches.map((s) => (
-                <span key={s} style={{ width: 87, height: 22, borderRadius: 3, background: s }} />
+                <span
+                  key={s}
+                  style={{
+                    width: 87,
+                    height: 22,
+                    borderRadius: 3,
+                    backgroundImage: `url(${FABRICS[s]})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                    boxShadow: 'inset 0 0 0 1px rgba(253, 255, 202, 0.25)',
+                  }}
+                />
               ))}
             </div>
           </div>

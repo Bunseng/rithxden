@@ -1,6 +1,6 @@
 import { Butterflies, type ButterflySpec } from './Butterfly'
 import { Lines, PictureSlot, TitleBanner } from './bits'
-import { gift, words } from '../data/wedding'
+import { contact, gift, words } from '../data/wedding'
 import paper from '../assets/site/paper.webp'
 import coupleTemple from '../assets/site/couple_temple.webp'
 
@@ -66,6 +66,23 @@ export function GiftQr() {
           alt="គូស្វាមីភរិយា នៅមុខប្រាសាទ"
           style={{ width: '88%', maxWidth: 420, height: 'auto', marginTop: 54, borderRadius: 6 }}
         />
+
+        {/* who to ring. tel: links so a tap dials straight out. */}
+        <div data-reveal="up" style={{ marginTop: 40, textAlign: 'center' }}>
+          <p style={{ margin: 0, fontSize: 17, fontWeight: 500, lineHeight: 1.9, color: '#556907' }}>
+            {contact.heading}
+          </p>
+          {contact.numbers.map((n) => (
+            <p key={n} style={{ margin: 0, lineHeight: 1.7 }}>
+              <a
+                href={`tel:${n.replace(/\s+/g, '')}`}
+                style={{ fontSize: 20, fontWeight: 700, color: '#a07f00', textDecoration: 'none' }}
+              >
+                {n}
+              </a>
+            </p>
+          ))}
+        </div>
       </div>
     </section>
   )
