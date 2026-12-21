@@ -40,7 +40,7 @@ export const words = {
   gregorian: 'ត្រូវនឹង ថ្ងៃព្រហស្បតិ៍ ទី២១ ខែមករា ឆ្នាំ២០២៧',
   dateLine: 'ថ្ងៃព្រហស្បតិ៍ ទី២១ ខែមករា ឆ្នាំ២០២៧',
   countdownHeading: 'រាប់ថយក្រោយថ្ងៃពិសេស',
-  galleryHeading: 'កម្ររូបអាពាហ៍ពិពាហ៍',
+  galleryHeading: 'កម្រងរូបអាពាហ៍ពិពាហ៍',
   coloursHeading: 'ពណ៌សម្រាប់ថ្ងៃមង្គល',
   venueHeading: 'ទីតាំងកម្មវិធីមង្គល',
   programmeHeading: 'របៀបវារៈកម្មវិធី',

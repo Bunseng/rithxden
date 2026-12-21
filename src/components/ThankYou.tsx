@@ -38,10 +38,10 @@ export function ThankYou() {
         <Lines lines={words.thanksHeading} />
       </TitleBanner>
 
-      <p data-reveal="up" style={{ margin: '52px 0 0', maxWidth: 320, fontSize: 16, lineHeight: '29px' }}>
+      <p data-reveal="up" style={{ margin: '52px 0 0', maxWidth: 320, fontSize: 18, lineHeight: '32px' }}>
         <Lines lines={words.thanks[0]} />
       </p>
-      <p data-reveal="up" style={{ margin: '29px 0 0', maxWidth: 320, fontSize: 16, lineHeight: '29px' }}>
+      <p data-reveal="up" style={{ margin: '29px 0 0', maxWidth: 320, fontSize: 18, lineHeight: '32px' }}>
         <Lines lines={words.thanks[1]} />
       </p>
 

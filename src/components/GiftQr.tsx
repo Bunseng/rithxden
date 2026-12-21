@@ -1,8 +1,8 @@
 import { Butterflies, type ButterflySpec } from './Butterfly'
 import { Lines, PictureSlot, TitleBanner } from './bits'
 import { gift, words } from '../data/wedding'
-import { WalkingCouple } from './WalkingCouple'
 import paper from '../assets/site/paper.webp'
+import coupleTemple from '../assets/site/couple_temple.webp'
 
 const BUTTERFLIES: ButterflySpec[] = [
   { dx: 50, dy: -60, left: '8%', top: '500px', w: 28, h: 25, a: '#e0b400', b: '#e8774f', stroke: '#5a4a00' },
@@ -59,10 +59,13 @@ export function GiftQr() {
           style={{ width: '62%', marginTop: 15, borderRadius: 10 }}
         />
 
-        {/* the couple, walking hand in hand */}
-        <div data-reveal="up" style={{ width: '82%', maxWidth: 340, marginTop: 52 }}>
-          <WalkingCouple />
-        </div>
+        {/* the couple, at the temple */}
+        <img
+          data-reveal="up"
+          src={coupleTemple}
+          alt="គូស្វាមីភរិយា នៅមុខប្រាសាទ"
+          style={{ width: '88%', maxWidth: 420, height: 'auto', marginTop: 54, borderRadius: 6 }}
+        />
       </div>
     </section>
   )
