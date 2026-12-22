@@ -68,8 +68,11 @@ function cellText(v) {
 function sheetCsvUrl(url) {
   const id = url.match(/\/spreadsheets\/d\/([\w-]+)/)?.[1]
   if (!id) throw new Error(`that does not look like a Google Sheet URL:\n  ${url}`)
-  const gid = url.match(/[#&?]gid=(\d+)/)?.[1] ?? '0'
-  return `https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=${gid}`
+  // No gid means the first tab, which is NOT always gid 0 — a sheet
+  // imported from .xlsx gets an arbitrary one, and asking for 0 is a 400.
+  const gid = url.match(/[#&?]gid=(\d+)/)?.[1]
+  const base = `https://docs.google.com/spreadsheets/d/${id}/export?format=csv`
+  return gid ? `${base}&gid=${gid}` : base
 }
 
 /** Enough CSV for a spreadsheet export: quotes, doubled quotes, newlines. */

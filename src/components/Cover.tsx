@@ -160,13 +160,15 @@ export function Cover({ onOpen, leaving }: { onOpen: () => void; leaving: boolea
                 border: '1px solid rgba(246, 196, 0, 0.3)',
                 borderRadius: 3,
                 background: 'rgba(20, 26, 6, 0.2)',
-                fontSize: 'clamp(20px, 5.6vw, 27px)',
+                fontSize: 'clamp(18px, 5vw, 25px)',
                 fontWeight: 700,
-                lineHeight: 1.6,
+                // Real names run to "លោក អគ្គនាយក ពៅ បញ្ញា ព្រមទាំងភរិយា" —
+                // 35 characters. A nowrap plate ellipsised those away, so
+                // it wraps instead, and the extra line-height keeps the
+                // Khmer vowel signs clear of the rule.
+                lineHeight: 1.75,
                 color: '#fdffca',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
+                overflowWrap: 'break-word',
               }}
             >
               {[guest.title, guest.name].filter(Boolean).join(' ')}

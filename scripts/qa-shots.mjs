@@ -10,12 +10,27 @@
  */
 import { chromium, devices } from '@playwright/test'
 import { spawn } from 'node:child_process'
-import { mkdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const OUT = path.join(ROOT, 'qa-shots')
 const PORT = 5234
+
+/** Test the nameplate with the longest name on the list, not the first:
+ *  that is the one that wraps, and the one that can push the title off a
+ *  short screen. */
+async function widestGuest() {
+  const src = await readFile(path.join(ROOT, 'src/data/guests.ts'), 'utf8')
+  const marker = 'export const guests: Guest[] = '
+  const list = JSON.parse(src.slice(src.indexOf(marker) + marker.length))
+  let worst = list[0]
+  for (const g of list) {
+    const len = (x) => [x.title, x.name].filter(Boolean).join(' ').length
+    if (len(g) > len(worst)) worst = g
+  }
+  return worst
+}
 
 /** Starts its own dev server unless a base URL is passed, so a run never
  *  depends on one already being up. */
@@ -99,6 +114,7 @@ async function run() {
   const server = given ? null : await startVite()
   const BASE = given ?? `http://localhost:${PORT}`
 
+  const who = await widestGuest()
   const browser = await chromium.launch()
 
   for (const vp of VIEWPORTS) {
@@ -118,7 +134,7 @@ async function run() {
     await mkdir(dir, { recursive: true })
 
     // ---- the personalised cover ----
-    await page.goto(`${BASE}/?to=g1`, { waitUntil: 'networkidle' })
+    await page.goto(`${BASE}/?to=${who.id}`, { waitUntil: 'networkidle' })
     await page.waitForTimeout(3400) // the cover's own delays run to 1200ms + 1550ms
     await page.screenshot({ path: path.join(dir, '00a-cover-guest.png') })
     const plate = await page.evaluate(() => {
@@ -156,7 +172,7 @@ async function run() {
       }
     }
 
-    if (!plate) note(vp.name, 'guest nameplate missing on /?to=g1')
+    if (!plate) note(vp.name, `guest nameplate missing on /?to=${who.id}`)
     else {
       if (!plate.text) note(vp.name, 'guest nameplate is empty')
       if (plate.w > plate.vw + 1) note(vp.name, `guest nameplate wider than the screen: ${plate.w} > ${plate.vw}`)
