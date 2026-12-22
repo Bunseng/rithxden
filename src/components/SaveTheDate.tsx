@@ -15,7 +15,13 @@ const BUTTERFLIES: ButterflySpec[] = [
 ]
 
 const TARGET = new Date(countdownTarget).getTime()
-const p2 = (n: number) => String(n).padStart(2, '0')
+
+/** ០១២៣៤៥៦៧៨៩ — U+17E0..U+17E9, in the same order as 0-9. */
+const KHMER_DIGITS = [...'០១២៣៤៥៦៧៨៩']
+const p2 = (n: number) =>
+  String(n)
+    .padStart(2, '0')
+    .replace(/\d/g, (d) => KHMER_DIGITS[+d])
 
 function remaining() {
   const d = Math.max(0, TARGET - Date.now())
@@ -103,10 +109,15 @@ export function SaveTheDate() {
             <span style={{ fontSize: 15, lineHeight: 1.7, color: '#fdffca', opacity: 0.8 }}>{label}</span>
             <span
               style={{
-                fontFamily: "'Inria Serif', serif",
+                // Inria Serif has no Khmer, so Khmer digits would fall
+                // back to whatever the system offers; Google Sans Khmer
+                // draws them with the rest of the page's Khmer.
+                fontFamily: "'Google Sans', 'Kantumruy Pro', sans-serif",
                 fontWeight: 700,
                 fontSize: 42,
-                lineHeight: 1.15,
+                // Khmer digits sit tall; the extra leading keeps ៥ and ៧
+                // clear of the label above them.
+                lineHeight: 1.35,
                 color: '#f6c400',
                 fontVariantNumeric: 'tabular-nums',
               }}
