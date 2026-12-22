@@ -51,6 +51,93 @@ a:focus-visible {
   outline-offset: 3px;
 }
 
+/* Kept in step with OPEN_MS in App.tsx, which unmounts the cover when the
+   sweep ends. */
+:root {
+  --open-ms: 1400ms;
+}
+
+/* The open transition.
+
+   Tapping សូមចុចបើកធៀប irises the invitation open from the middle of the
+   screen: a circle of it grows out to the corners while the cover zooms
+   past the viewer and a ring of gold light rides the growing edge.
+
+   The ring is a 310vmax square scaled 0 -> 1, so its radius sweeps
+   0 -> 155vmax, exactly the clip circle's radius; same duration and
+   same easing on both keeps the light welded to the wavefront.
+
+   Driven from App.tsx; reduced motion skips straight to the invitation,
+   so these never run. */
+.is-opening {
+  /* above the cover (z 50), which stays on screen for the whole sweep */
+  position: relative;
+  z-index: 55;
+  animation: iris-in var(--open-ms) cubic-bezier(0.62, 0.02, 0.2, 1) both;
+  transform-origin: 50% 50svh;
+  will-change: clip-path, transform;
+}
+
+.is-leaving {
+  animation: cover-out calc(var(--open-ms) * 0.75) cubic-bezier(0.5, 0, 0.75, 0.4) both;
+  pointer-events: none;
+}
+
+.iris-ring {
+  position: fixed;
+  top: 50svh;
+  left: 50%;
+  z-index: 60;
+  width: 310vmax;
+  height: 310vmax;
+  margin: 0;
+  border: 2px solid #ffd70f;
+  border-radius: 50%;
+  box-shadow: 0 0 34px 12px rgba(255, 215, 15, 0.55), inset 0 0 34px 10px rgba(255, 215, 15, 0.35);
+  pointer-events: none;
+  animation: iris-ring var(--open-ms) cubic-bezier(0.62, 0.02, 0.2, 1) both;
+}
+
+@keyframes iris-in {
+  from {
+    clip-path: circle(0px at 50% 50svh);
+    transform: scale(1.16);
+    opacity: 0.4;
+  }
+  to {
+    clip-path: circle(155vmax at 50% 50svh);
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes iris-ring {
+  from {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes cover-out {
+  from {
+    transform: scale(1);
+    opacity: 1;
+    filter: blur(0px);
+  }
+  to {
+    transform: scale(1.35);
+    opacity: 0;
+    filter: blur(7px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

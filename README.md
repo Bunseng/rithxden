@@ -16,7 +16,7 @@ section for section: the same layout values, assets, palette and motion.
 | `npm run build` | production build |
 | `npm run photos` | re-encode `assets-src/photos/` to WebP (640/1280/2000), strip GPS/EXIF, regenerate `src/data/gallery.ts` |
 | `npm run guests:template` | write a blank `assets-src/guests.xlsx` to fill in |
-| `npm run guests` | rebuild `src/data/guests.ts` from that sheet, write each link back into it, and print them |
+| `npm run guests` | rebuild `src/data/guests.ts` from that sheet (or from a Google Sheet URL), write each link back into it, and print them |
 | `npm run og` | re-render the link-preview thumbnail (`public/og.jpg`) from `OgCard` |
 | `npm run qa` | Playwright screenshots at 320×568, 390×844, 740×360, 1280×800 + layout assertions → `qa-shots/` |
 | `npm run lint` / `npm run typecheck` | oxlint / tsc |
@@ -62,6 +62,25 @@ too. Without an `id` column each row gets `g1`, `g2`, … in sheet order, so
 adding rows later never changes an existing guest's link. The script prints
 every link when it finishes. The address comes from `site.url` in
 `src/data/wedding.ts`, or set `SITE_URL` to override it.
+
+### Keeping the list in Google Sheets
+
+`npm run guests` also reads a Google Sheet, which is easier to edit from a
+phone and to share with the family:
+
+```
+npm run guests -- "https://docs.google.com/spreadsheets/d/<id>/edit#gid=0"
+```
+
+The sheet has to be shared as **Anyone with the link → Viewer** (the script
+reads its CSV export; it never signs in to your account). The same headers
+apply. Nothing can be written back into a Google Sheet, so the links are
+saved to `assets-src/guest-links.csv` to paste in — or let the sheet build
+them itself, with this in the `link` column:
+
+```
+=IF(A2="","","https://rithxden.vercel.app/?to="&C2)
+```
 
 The name is only ever looked up by id in the bundled list — never read out
 of the URL — so a hand-edited link cannot put arbitrary text on the cover.

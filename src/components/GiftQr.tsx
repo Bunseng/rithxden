@@ -3,6 +3,7 @@ import { Lines, PictureSlot, TitleBanner } from './bits'
 import { contact, gift, words } from '../data/wedding'
 import paper from '../assets/site/paper.webp'
 import coupleTemple from '../assets/site/couple_temple.webp'
+import divider from '../assets/site/divider.webp'
 
 const BUTTERFLIES: ButterflySpec[] = [
   { dx: 50, dy: -60, left: '8%', top: '500px', w: 28, h: 25, a: '#e0b400', b: '#e8774f', stroke: '#5a4a00' },
@@ -83,6 +84,15 @@ export function GiftQr() {
             </p>
           ))}
         </div>
+
+        {/* the sage rule that closes the card off, under the numbers */}
+        <img
+          data-reveal="fade"
+          src={divider}
+          alt=""
+          aria-hidden="true"
+          style={{ width: '82%', maxWidth: 400, height: 'auto', marginTop: 30 }}
+        />
       </div>
     </section>
   )

@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Butterflies, type ButterflySpec } from './Butterfly'
 import { useMusic } from '../motion/useMusic'
 import { couple, words } from '../data/wedding'
@@ -17,28 +16,23 @@ const BUTTERFLIES: ButterflySpec[] = [
 /** Resolved once: the link a guest opens does not change under them. */
 const guest = guestFromUrl()
 
-export function Cover({ onOpen }: { onOpen: () => void }) {
-  const [leaving, setLeaving] = useState(false)
+/** `leaving` is owned by App: the cover zooms past the viewer while the
+    invitation irises open underneath it, so the two must be timed together. */
+export function Cover({ onOpen, leaving }: { onOpen: () => void; leaving: boolean }) {
   const music = useMusic()
 
   const open = () => {
     if (leaving) return
-    // Synchronously, inside the tap: a YouTube player started any later than
-    // this is treated as programmatic and blocked by the autoplay policy.
+    // Synchronously, inside the tap: audio started any later than this is
+    // treated as programmatic and blocked by the autoplay policy.
     music.play()
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (reduce) {
-      onOpen()
-      return
-    }
-    setLeaving(true)
-    // the original fades the whole cover out over 600ms, then swaps
-    setTimeout(onOpen, 600)
+    onOpen()
   }
 
   return (
     <main
       id="cover"
+      className={leaving ? 'is-leaving' : undefined}
       style={{
         position: 'fixed',
         inset: 0,
@@ -57,8 +51,6 @@ export function Cover({ onOpen }: { onOpen: () => void }) {
         padding: 'clamp(54px, 11svh, 92px) 20px clamp(66px, 16svh, 132px)',
         lineHeight: 1.5,
         background: '#5f720c',
-        opacity: leaving ? 0 : 1,
-        transition: leaving ? 'opacity 600ms ease-in' : undefined,
       }}
     >
       <img

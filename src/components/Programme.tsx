@@ -9,7 +9,7 @@ import pMonk from '../assets/site/p_monk.svg'
 import pHairCut from '../assets/site/p_hair_cut.svg'
 import pLunch from '../assets/site/p_lunch.svg'
 import pDinner from '../assets/site/p_dinner.svg'
-import familyCeremony from '../assets/site/family_ceremony_icon_transparent.png'
+import familyCeremony from '../assets/site/family_ceremony.png'
 
 const ICONS: Record<string, string> = {
   p_ab13: pAb13,
