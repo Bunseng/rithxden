@@ -1,4 +1,5 @@
 import { MapButton, TitleBanner } from './bits'
+import { Sparkles, type SparkSpec } from './Sparkle'
 import { calendar, colours, venue, words } from '../data/wedding'
 import fabricChocolate from '../assets/site/fabric_chocolate.webp'
 import fabricCamel from '../assets/site/fabric_camel.webp'
@@ -45,6 +46,16 @@ const Heart = () => (
   </svg>
 )
 
+/** The gold glints that catch the eye as this section scrolls past. */
+const SPARKS: SparkSpec[] = [
+  { left: '9%', top: '11%', size: 25, delay: 800 },
+  { left: '86%', top: '16%', size: 21, delay: 2400, dur: 5000 },
+  { left: '13%', top: '55%', size: 19, delay: 3300, dur: 3800 },
+  { left: '86%', top: '60%', size: 27, delay: 1200 },
+  { left: '30%', top: '90%', size: 17, delay: 2900, dur: 5200 },
+  { left: '70%', top: '88%', size: 23, delay: 150 },
+]
+
 export function ColoursVenue() {
   return (
     <section
@@ -59,6 +70,7 @@ export function ColoursVenue() {
         color: '#fdffca',
       }}
     >
+      <Sparkles specs={SPARKS} tone="light" />
       <TitleBanner frame="plain" color="#f6c400">
         {words.coloursHeading}
       </TitleBanner>

@@ -168,6 +168,33 @@ export function useMotion(deps: unknown[] = []) {
         ),
       )
 
+      // gold glints: a quick flare, a dip, a smaller second flare, out —
+      // then dark for the rest of the cycle, so they blink rather than
+      // pulse. Each keeps its own delay and duration, so the scatter
+      // never falls into step with itself.
+      document.querySelectorAll<HTMLElement>('[data-twinkle]').forEach((el) =>
+        loop(
+          el,
+          [
+            { opacity: 0, transform: 'scale(0.2) rotate(0deg)' },
+            { opacity: 1, transform: 'scale(1) rotate(40deg)', offset: 0.09 },
+            { opacity: 0.16, transform: 'scale(0.5) rotate(62deg)', offset: 0.19 },
+            { opacity: 0.8, transform: 'scale(0.8) rotate(88deg)', offset: 0.27 },
+            { opacity: 0, transform: 'scale(0.2) rotate(130deg)', offset: 0.42 },
+            { opacity: 0, transform: 'scale(0.2) rotate(130deg)' },
+          ],
+          {
+            duration: +(el.dataset.twDur || 4200),
+            delay: +(el.dataset.twDelay || 0),
+            // linear, not the shared ease-in-out: that is an iteration
+            // easing, so it remaps the offsets above and squashes the
+            // flare into the first few percent of the cycle. The shape
+            // of a twinkle lives in the offsets themselves.
+            easing: 'linear',
+          },
+        ),
+      )
+
       document.querySelectorAll('[data-glow]').forEach((el) =>
         loop(
           el,

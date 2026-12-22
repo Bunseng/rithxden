@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Sparkles, type SparkSpec } from './Sparkle'
 import { Butterflies, type ButterflySpec } from './Butterfly'
 import { Lines } from './bits'
 import { MusicPlayer } from './MusicPlayer'
@@ -27,6 +28,16 @@ function remaining() {
   }
 }
 
+/** The gold glints that catch the eye as this section scrolls past. */
+const SPARKS: SparkSpec[] = [
+  { left: '11%', top: '17%', size: 27, delay: 500 },
+  { left: '85%', top: '12%', size: 19, delay: 2200, dur: 5200 },
+  { left: '6%', top: '58%', size: 23, delay: 3000 },
+  { left: '86%', top: '63%', size: 28, delay: 1300, dur: 4800 },
+  { left: '26%', top: '90%', size: 17, delay: 2700, dur: 3600 },
+  { left: '74%', top: '85%', size: 23, delay: 400, dur: 5400 },
+]
+
 export function SaveTheDate() {
   const [left, setLeft] = useState(remaining)
 
@@ -49,6 +60,7 @@ export function SaveTheDate() {
       }}
     >
       <Butterflies specs={BUTTERFLIES} />
+      <Sparkles specs={SPARKS} tone="light" />
 
       <img
         data-reveal="zoom"

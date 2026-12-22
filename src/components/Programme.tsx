@@ -1,4 +1,5 @@
 import { Lines, MapButton, TitleBanner } from './bits'
+import { Sparkles, type SparkSpec } from './Sparkle'
 import { programme, venue, words } from '../data/wedding'
 import paper from '../assets/site/paper.webp'
 
@@ -22,6 +23,14 @@ const ICONS: Record<string, string> = {
   family_ceremony: familyCeremony,
 }
 
+/** The gold glints that catch the eye as this section scrolls past. */
+const SPARKS: SparkSpec[] = [
+  { left: '5%', top: '8%', size: 23, delay: 600 },
+  { left: '86%', top: '14%', size: 19, delay: 2500, dur: 5200 },
+  { left: '4%', top: '70%', size: 25, delay: 1800 },
+  { left: '86%', top: '78%', size: 21, delay: 3200, dur: 4600 },
+]
+
 export function Programme() {
   return (
     <section
@@ -40,6 +49,7 @@ export function Programme() {
         aria-hidden="true"
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
       />
+      <Sparkles specs={SPARKS} tone="dark" />
 
       <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <TitleBanner frame="dkgold" color="#a07f00" fontSize={24}>

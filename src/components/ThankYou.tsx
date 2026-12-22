@@ -1,4 +1,5 @@
 import { Butterflies, type ButterflySpec } from './Butterfly'
+import { Sparkles, type SparkSpec } from './Sparkle'
 import { Lines, TitleBanner } from './bits'
 import { words } from '../data/wedding'
 import pkaGold from '../assets/site/pka_gold.svg'
@@ -6,6 +7,15 @@ import pkaGold from '../assets/site/pka_gold.svg'
 const BUTTERFLIES: ButterflySpec[] = [
   { dx: 60, dy: -40, left: '7%', top: '150px', w: 28, h: 25, a: '#fdffca', b: '#ffd70f', stroke: '#3b4708' },
   { dx: -50, dy: -30, left: '84%', top: '420px', w: 24, h: 21, a: '#ffd70f', b: '#fdffca', stroke: '#3b4708' },
+]
+
+/** The gold glints that catch the eye as this section scrolls past. */
+const SPARKS: SparkSpec[] = [
+  { left: '12%', top: '14%', size: 27, delay: 200, dur: 5200 },
+  { left: '86%', top: '19%', size: 21, delay: 2600 },
+  { left: '8%', top: '66%', size: 23, delay: 1500, dur: 4600 },
+  { left: '86%', top: '72%', size: 25, delay: 3100 },
+  { left: '48%', top: '90%', size: 19, delay: 2000, dur: 5600 },
 ]
 
 export function ThankYou() {
@@ -23,6 +33,7 @@ export function ThankYou() {
       }}
     >
       <Butterflies specs={BUTTERFLIES} />
+      <Sparkles specs={SPARKS} tone="light" />
 
       <TitleBanner
         frame="tall"

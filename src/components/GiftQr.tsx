@@ -1,4 +1,5 @@
 import { Butterflies, type ButterflySpec } from './Butterfly'
+import { Sparkles, type SparkSpec } from './Sparkle'
 import { Lines, PictureSlot, TitleBanner } from './bits'
 import { contact, gift, words } from '../data/wedding'
 import paper from '../assets/site/paper.webp'
@@ -8,6 +9,16 @@ import divider from '../assets/site/divider.webp'
 const BUTTERFLIES: ButterflySpec[] = [
   { dx: 50, dy: -60, left: '8%', top: '500px', w: 28, h: 25, a: '#e0b400', b: '#e8774f', stroke: '#5a4a00' },
   { dx: -40, dy: -40, left: '82%', top: '700px', w: 22, h: 19, a: '#e8774f', b: '#e0b400', stroke: '#5a4a00' },
+]
+
+/** The gold glints that catch the eye as this section scrolls past. */
+const SPARKS: SparkSpec[] = [
+  { left: '6%', top: '10%', size: 25, delay: 1000 },
+  { left: '86%', top: '15%', size: 21, delay: 2800, dur: 5200 },
+  { left: '5%', top: '48%', size: 19, delay: 2100, dur: 3800 },
+  { left: '86%', top: '55%', size: 27, delay: 400, dur: 5000 },
+  { left: '18%', top: '90%', size: 23, delay: 3300 },
+  { left: '82%', top: '90%', size: 17, delay: 1600, dur: 4400 },
 ]
 
 export function GiftQr() {
@@ -29,6 +40,7 @@ export function GiftQr() {
         aria-hidden="true"
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
       />
+      <Sparkles specs={SPARKS} tone="dark" />
 
       <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <TitleBanner frame="dkgold" color="#a07f00" fontWeight={600}>

@@ -1,10 +1,21 @@
 import { Lines } from './bits'
+import { Sparkles, type SparkSpec } from './Sparkle'
 import { couple, words } from '../data/wedding'
 import paper from '../assets/site/paper.webp'
 import pka from '../assets/site/pka.svg'
 import logoKh from '../assets/site/logo_kh.png'
 
 const PARENT_NAME = { fontWeight: 700 } as const
+
+/** The gold glints that catch the eye as this section scrolls past. */
+const SPARKS: SparkSpec[] = [
+  { left: '7%', top: '13%', size: 28, delay: 300 },
+  { left: '86%', top: '9%', size: 21, delay: 1400 },
+  { left: '14%', top: '46%', size: 19, delay: 2600, dur: 5200 },
+  { left: '86%', top: '52%', size: 27, delay: 900, dur: 5000 },
+  { left: '22%', top: '83%', size: 23, delay: 3400 },
+  { left: '80%', top: '88%', size: 17, delay: 2000, dur: 3600 },
+]
 
 export function InvitationCard() {
   return (
@@ -24,6 +35,7 @@ export function InvitationCard() {
         aria-hidden="true"
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
       />
+      <Sparkles specs={SPARKS} tone="dark" />
       <img
         src={pka}
         alt=""
