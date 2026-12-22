@@ -13,17 +13,18 @@ import { useEffect } from 'react'
  */
 
 /**
- * Every section reveals the same way the front page does: rising from
- * below. The named variants are kept so existing markup still reads, but
- * they all resolve to the same movement.
+ * Everything rises from below, the way the front page does — except the
+ * gallery, where each photograph slides in from the side of the grid it
+ * sits on, so the two columns meet in the middle as you scroll.
  */
 const RISE = 'translateY(34px)'
+const SLIDE = 54
 const OFFSETS: Record<string, string> = {
   up: RISE,
-  left: RISE,
-  right: RISE,
   zoom: RISE,
   fade: RISE,
+  left: `translateX(-${SLIDE}px)`,
+  right: `translateX(${SLIDE}px)`,
 }
 
 /** Slower than the original 900ms — the rise should be unhurried. */

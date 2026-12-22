@@ -63,7 +63,7 @@ export function Programme() {
           }}
         >
           {programme.map((rite) => (
-            <div key={rite.time} data-reveal="left" style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
+            <div key={rite.time} data-reveal="up" style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
               {rite.framed ? (
                 // the wide drawing keeps the bordered slot the original
                 // design reserved for this row

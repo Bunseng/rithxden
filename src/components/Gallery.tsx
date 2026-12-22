@@ -20,6 +20,19 @@ const photoFor = (i: number) => (photos.length ? photoSrc(photos[i % photos.leng
 /** The viewer gets the largest rendition, not the grid-sized one. */
 const fullFor = (i: number) => photoSrc(photos[i % photos.length], 2000)
 
+/**
+ * Which way each slot comes in: the left column from the left, the right
+ * column from the right, so the grid closes towards the middle as you
+ * scroll. The two full-width slots alternate rather than both entering the
+ * same way. Worked out once, here, rather than counted during a render.
+ */
+const REVEAL = (() => {
+  let wide = 0
+  return gallerySlots.map((s) =>
+    s.group.startsWith('full') ? (wide++ % 2 === 0 ? 'left' : 'right') : s.col === 0 ? 'left' : 'right',
+  )
+})()
+
 const COL: React.CSSProperties = { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }
 
 export function Gallery() {
@@ -32,7 +45,14 @@ export function Gallery() {
   const slot = (i: number) => {
     const s = gallerySlots[i]
     return (
-      <PictureSlot key={i} caption={s.caption} ratio={s.ratio} src={photoFor(i)} onOpen={() => setOpen(i)} />
+      <PictureSlot
+        key={i}
+        caption={s.caption}
+        ratio={s.ratio}
+        src={photoFor(i)}
+        reveal={REVEAL[i]}
+        onOpen={() => setOpen(i)}
+      />
     )
   }
 

@@ -100,6 +100,7 @@ export function PictureSlot({
   fontSize = 13,
   style,
   onOpen,
+  reveal = 'zoom',
 }: {
   caption: string
   src?: string
@@ -111,11 +112,13 @@ export function PictureSlot({
   style?: CSSProperties
   /** When given, the slot becomes a button that opens the full-screen view. */
   onOpen?: () => void
+  /** Which way it comes in — the gallery sends its two columns inwards. */
+  reveal?: 'up' | 'left' | 'right' | 'zoom' | 'fade'
 }) {
   const interactive = !!onOpen && !!src
   return (
     <div
-      data-reveal="zoom"
+      data-reveal={reveal}
       role={interactive ? 'button' : undefined}
       tabIndex={interactive ? 0 : undefined}
       aria-label={interactive ? caption : undefined}
