@@ -16,9 +16,9 @@ import './styles/global.css'
 /** /?og=1 renders only the link-preview card, for scripts/build-og.mjs. */
 const isOgCard = typeof location !== 'undefined' && new URLSearchParams(location.search).has('og')
 
-/** How long the envelope takes to fold open. Must match --open-ms in
+/** How long the iris takes to sweep the screen. Must match --open-ms in
     global.css, which drives the animations themselves. */
-const OPEN_MS = 1500
+const OPEN_MS = 1400
 
 type Phase = 'cover' | 'opening' | 'open'
 
@@ -32,9 +32,8 @@ function Shell() {
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
-  // The cover stays mounted on top for the whole fold — it is the flap,
-  // and the invitation is only uncovered as it tips away; it leaves at
-  // the end.
+  // The cover stays mounted underneath while the iris opens, so the two
+  // are seen together for the length of the sweep; it leaves at the end.
   const start = () => {
     if (phase !== 'cover') return
     window.scrollTo(0, 0)
@@ -54,7 +53,7 @@ function Shell() {
     <>
       {phase !== 'open' && <Cover onOpen={start} leaving={opening} />}
       {phase !== 'cover' && <Invite opening={opening} />}
-      {opening && <div className="open-glow" aria-hidden="true" />}
+      {opening && <div className="iris-ring" aria-hidden="true" />}
     </>
   )
 }

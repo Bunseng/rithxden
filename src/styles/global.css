@@ -52,108 +52,89 @@ a:focus-visible {
 }
 
 /* Kept in step with OPEN_MS in App.tsx, which unmounts the cover when the
-   fold ends. */
+   sweep ends. */
 :root {
-  --open-ms: 1500ms;
+  --open-ms: 1400ms;
 }
 
-/* The open transition: opening the envelope.
+/* The open transition.
 
-   Tapping សូមចុចបើកធៀប folds the cover away like the flap of an envelope —
-   it hinges on the top edge of the screen and tips back out of the light —
-   while the invitation underneath is drawn upward into place, the way a
-   card is pulled from its sleeve. A warm bloom rises through the first
-   half of the fold, so the reveal reads as light spilling out of the
-   envelope rather than one picture swapping for another.
+   Tapping សូមចុចបើកធៀប irises the invitation open from the middle of the
+   screen: a circle of it grows out to the corners while the cover zooms
+   past the viewer and a ring of gold light rides the growing edge.
 
-   The invitation sits BELOW the cover and needs no z-index of its own:
-   the flap uncovers it. Everything is in viewport units, never
-   percentages — #invite is the whole page, so a percentage translate
-   would be hundreds of pixels.
+   The ring is a 310vmax square scaled 0 -> 1, so its radius sweeps
+   0 -> 155vmax, exactly the clip circle's radius; same duration and
+   same easing on both keeps the light welded to the wavefront.
 
    Driven from App.tsx; reduced motion skips straight to the invitation,
-   so none of this runs. */
+   so these never run. */
 .is-opening {
-  transform-origin: 50% 0;
-  animation: letter-out var(--open-ms) cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: transform, opacity;
+  /* above the cover (z 50), which stays on screen for the whole sweep */
+  position: relative;
+  z-index: 55;
+  animation: iris-in var(--open-ms) cubic-bezier(0.62, 0.02, 0.2, 1) both;
+  transform-origin: 50% 50svh;
+  will-change: clip-path, transform;
 }
 
 .is-leaving {
-  /* the hinge: the top edge of the screen */
-  transform-origin: 50% 0;
-  animation: flap-open calc(var(--open-ms) * 0.82) cubic-bezier(0.45, 0.02, 0.25, 1) both;
+  animation: cover-out calc(var(--open-ms) * 0.75) cubic-bezier(0.5, 0, 0.75, 0.4) both;
   pointer-events: none;
-  will-change: transform, opacity;
 }
 
-/* The press itself, so the tap is answered before the fold begins. */
-.is-leaving #btn-open > span {
-  animation: seal-press 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-
-.open-glow {
+.iris-ring {
   position: fixed;
-  inset: 0;
+  top: 50svh;
+  left: 50%;
   z-index: 60;
+  width: 310vmax;
+  height: 310vmax;
+  margin: 0;
+  border: 2px solid #ffd70f;
+  border-radius: 50%;
+  box-shadow: 0 0 34px 12px rgba(255, 215, 15, 0.55), inset 0 0 34px 10px rgba(255, 215, 15, 0.35);
   pointer-events: none;
-  background: radial-gradient(
-    120% 80% at 50% 100%,
-    rgba(255, 215, 15, 0.5),
-    rgba(255, 215, 15, 0.1) 45%,
-    transparent 72%
-  );
-  animation: open-glow calc(var(--open-ms) * 0.78) ease-out both;
+  animation: iris-ring var(--open-ms) cubic-bezier(0.62, 0.02, 0.2, 1) both;
 }
 
-@keyframes flap-open {
+@keyframes iris-in {
   from {
-    transform: perspective(1500px) rotateX(0deg);
-    opacity: 1;
-    filter: brightness(1);
-  }
-  55% {
-    opacity: 1;
+    clip-path: circle(0px at 50% 50svh);
+    transform: scale(1.16);
+    opacity: 0.4;
   }
   to {
-    transform: perspective(1500px) rotateX(-78deg) translateY(-4svh);
-    opacity: 0;
-    filter: brightness(0.7);
-  }
-}
-
-@keyframes letter-out {
-  from {
-    transform: translateY(7svh) scale(0.972);
-    opacity: 0.3;
-  }
-  to {
-    transform: none;
+    clip-path: circle(155vmax at 50% 50svh);
+    transform: scale(1);
     opacity: 1;
   }
 }
 
-@keyframes open-glow {
+@keyframes iris-ring {
   from {
+    transform: translate(-50%, -50%) scale(0);
     opacity: 0;
   }
-  30% {
+  10% {
     opacity: 1;
   }
   to {
+    transform: translate(-50%, -50%) scale(1);
     opacity: 0;
   }
 }
 
-@keyframes seal-press {
+@keyframes cover-out {
   from {
     transform: scale(1);
-  }
-  45% {
-    transform: scale(0.94);
+    opacity: 1;
+    filter: blur(0px);
   }
   to {
-    transform: scale(1);
+    transform: scale(1.35);
+    opacity: 0;
+    filter: blur(7px);
   }
 }
 
