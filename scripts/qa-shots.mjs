@@ -1,9 +1,10 @@
 /**
  * Screenshot + sanity pass.
  *
- *   node scripts/qa-shots.mjs [baseUrl]
+ *   node scripts/qa-shots.mjs [baseUrl] [--all]
  *
- * Captures the cover and every section of the invitation at four viewports,
+ * Captures the cover and every section of the invitation at four viewports
+ * (ten with --all),
  * then asserts the things that are easy to break: console errors, horizontal
  * overflow, and Khmer whose box is shorter than its own line-height (which
  * means the vowel marks are being clipped).
@@ -51,12 +52,27 @@ function startVite() {
   })
 }
 
-const VIEWPORTS = [
+/** The four that catch most things, run every time. */
+const CORE = [
   { name: '320x568', width: 320, height: 568, mobile: true },
   { name: '390x844', width: 390, height: 844, mobile: true },
   { name: '740x360', width: 740, height: 360, mobile: true }, // sideways phone
   { name: '1280x800', width: 1280, height: 800, mobile: false },
 ]
+
+/** `--all` adds the rest of the real-world spread: the narrowest Android
+ *  still in use, the big phones, a tablet both ways, and a wide desktop. */
+const EXTRA = [
+  { name: '360x640', width: 360, height: 640, mobile: true },
+  { name: '412x915', width: 412, height: 915, mobile: true },
+  { name: '430x932', width: 430, height: 932, mobile: true },
+  { name: '768x1024', width: 768, height: 1024, mobile: true },
+  { name: '1024x768', width: 1024, height: 768, mobile: true },
+  { name: '1440x900', width: 1440, height: 900, mobile: false },
+]
+
+const all = process.argv.includes('--all')
+const VIEWPORTS = all ? [...CORE, ...EXTRA] : CORE
 
 const problems = []
 const note = (vp, msg) => problems.push(`[${vp}] ${msg}`)
@@ -83,6 +99,24 @@ const AUDIT = `(() => {
       })
     }
   }
+  // Text cut off by its own box — an ellipsis, or a hidden overflow that
+  // simply swallows the end of a line. Only leaf elements that hold text,
+  // so a section clipping its butterflies does not count.
+  out.truncated = []
+  for (const el of document.querySelectorAll('body *')) {
+    if (el.children.length) continue
+    const t = (el.textContent || '').trim()
+    if (!t) continue
+    const cs = getComputedStyle(el)
+    if (!/hidden|clip/.test(cs.overflowX) && !/hidden|clip/.test(cs.overflowY)) continue
+    if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) {
+      out.truncated.push({
+        text: t.slice(0, 24),
+        w: el.clientWidth, sw: el.scrollWidth, h: el.clientHeight, sh: el.scrollHeight,
+      })
+    }
+  }
+
   // Khmer whose box is shorter than one line implies the marks are shaved.
   const KH = /[\\u1780-\\u17FF]/
   for (const el of document.querySelectorAll('h1, h2, h3, p, div')) {
@@ -110,7 +144,7 @@ async function run() {
   await rm(OUT, { recursive: true, force: true })
   await mkdir(OUT, { recursive: true })
 
-  const given = process.argv[2]
+  const given = process.argv.slice(2).find((a) => !a.startsWith('--'))
   const server = given ? null : await startVite()
   const BASE = given ?? `http://localhost:${PORT}`
 
@@ -191,6 +225,7 @@ async function run() {
     if (a.docScrollW > a.vw + 1) note(vp.name, `cover scrolls sideways: ${a.docScrollW} > ${a.vw}`)
     for (const o of a.overflow) note(vp.name, `cover overflow ${o.sel} ${o.left}..${o.right}`)
     for (const c of a.clipped) note(vp.name, `cover Khmer "${c.text}" h=${c.h} lh=${c.lh}`)
+    for (const t of a.truncated) note(vp.name, `cover text cut off "${t.text}" ${t.sw}x${t.sh} in ${t.w}x${t.h}`)
 
     // open the invitation
     await page.locator('#btn-open').click()
@@ -222,6 +257,12 @@ async function run() {
     }
     for (const c of a.clipped) {
       if (!seen.has(c.text)) { seen.add(c.text); note(vp.name, `clipped Khmer "${c.text}" h=${c.h} lh=${c.lh}`) }
+    }
+    for (const t of a.truncated) {
+      if (!seen.has(t.text)) {
+        seen.add(t.text)
+        note(vp.name, `text cut off "${t.text}" ${t.sw}x${t.sh} in ${t.w}x${t.h}`)
+      }
     }
 
     // ---- the full-screen photo viewer ----
