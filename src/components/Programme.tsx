@@ -119,6 +119,9 @@ export function Programme() {
         <p data-reveal="up" style={{ margin: '18px 12px 0', fontSize: 20, fontWeight: 500, color: '#475900' }}>
           {venue.programmeLine}
         </p>
+        <p data-reveal="up" style={{ margin: '2px 12px 0', fontSize: 20, fontWeight: 500, color: '#475900' }}>
+          {venue.programmeCity}
+        </p>
 
         <div style={{ marginTop: 14 }}>
           <MapButton href={venue.mapsUrl} background="#475900" color="#fdffca" />

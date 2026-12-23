@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { tracks } from '../data/wedding'
 import { MusicCtx } from './musicCtx'
@@ -16,7 +16,8 @@ const fmt = (s: number) => `${Math.floor((s || 0) / 60)}:${p2(Math.floor(s || 0)
  *
  * The playlist loops. A track whose file is missing is skipped rather than
  * stalling — but only until every track has been tried, so a playlist with
- * no playable file at all cannot spin.
+ * no playable file at all cannot spin. With one track the <audio> element
+ * loops it itself, which is gapless and cannot miss.
  */
 export function MusicProvider({ children }: { children: ReactNode }) {
   const audio = useRef<HTMLAudioElement>(null)
@@ -25,17 +26,24 @@ export function MusicProvider({ children }: { children: ReactNode }) {
   const [playing, setPlaying] = useState(false)
   const [ready, setReady] = useState(false)
   const [time, setTime] = useState('0:00 / --:--')
+  const [progress, setProgress] = useState(0)
+
+  /**
+   * Set when a track change should carry on playing. The play() cannot go
+   * in the handler that changes the track: the new src is only on the
+   * element after React commits, so playing from inside the handler — or
+   * from a microtask after it — replays the track that just ended.
+   */
+  const resume = useRef(false)
 
   const track = tracks[cur] ?? tracks[0]
 
   const advance = useCallback((wasPlaying: boolean) => {
+    resume.current = wasPlaying
     setCur((c) => (c + 1) % tracks.length)
     setReady(false)
     setTime('0:00 / --:--')
-    if (wasPlaying) {
-      // the new src lands after this render
-      queueMicrotask(() => audio.current?.play().catch(() => setPlaying(false)))
-    }
+    setProgress(0)
   }, [])
 
   /** The skip button: a deliberate move, so the failure count resets. */
@@ -47,17 +55,33 @@ export function MusicProvider({ children }: { children: ReactNode }) {
   /** Picking a title straight from the list. */
   const select = useCallback((i: number) => {
     failures.current = 0
-    const wasPlaying = !(audio.current?.paused ?? true)
+    resume.current = !(audio.current?.paused ?? true)
     setCur(i)
     setReady(false)
     setTime('0:00 / --:--')
-    if (wasPlaying) queueMicrotask(() => audio.current?.play().catch(() => setPlaying(false)))
+    setProgress(0)
   }, [])
+
+  // After the commit that put the new src on the element — see `resume`.
+  useEffect(() => {
+    if (!resume.current) return
+    resume.current = false
+    audio.current?.play().catch(() => setPlaying(false))
+  }, [cur])
 
   const showTime = useCallback(() => {
     const a = audio.current
     if (!a) return
     setTime(`${fmt(a.currentTime)} / ${a.duration ? fmt(a.duration) : '--:--'}`)
+    setProgress(a.duration ? a.currentTime / a.duration : 0)
+  }, [])
+
+  /** The seek line. */
+  const seek = useCallback((frac: number) => {
+    const a = audio.current
+    if (!a?.duration) return
+    a.currentTime = Math.min(Math.max(frac, 0), 1) * a.duration
+    setProgress(frac)
   }, [])
 
   /** Called from inside the tap that opened the cover. */
@@ -80,12 +104,14 @@ export function MusicProvider({ children }: { children: ReactNode }) {
       ready,
       playing,
       time,
+      progress,
+      seek,
       toggle,
       next,
       play,
       hasNext: tracks.length > 1,
     }),
-    [cur, select, ready, playing, time, toggle, next, play],
+    [cur, select, ready, playing, time, progress, seek, toggle, next, play],
   )
 
   return (
@@ -95,6 +121,9 @@ export function MusicProvider({ children }: { children: ReactNode }) {
         ref={audio}
         src={track.src}
         preload="none"
+        // one track: let the element loop it, gapless. Several: onEnded
+        // has to fire so the next one can be loaded.
+        loop={tracks.length === 1}
         onPlay={() => {
           failures.current = 0
           setPlaying(true)

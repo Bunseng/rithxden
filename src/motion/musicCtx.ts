@@ -9,6 +9,10 @@ export type Music = {
   ready: boolean
   playing: boolean
   time: string
+  /** How far through the track, 0–1. 0 while the duration is unknown. */
+  progress: number
+  /** Jump to a fraction of the track, 0–1. Ignored before it has loaded. */
+  seek: (frac: number) => void
   toggle: () => void
   next: () => void
   play: () => void

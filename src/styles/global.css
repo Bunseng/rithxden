@@ -147,3 +147,70 @@ a:focus-visible {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* The music seek line, under the cream control bar.
+
+   A range input stripped back to a 4px rail: --p, set per render from the
+   track's progress, paints the part already played. The thumb is given a
+   generous invisible hit area through its own size, since a 4px rail is
+   nothing to aim at on a phone. */
+.seek {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 22px;
+  margin: 6px 0 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.seek:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.seek::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, #fdffca var(--p, 0%), rgba(253, 255, 202, 0.26) var(--p, 0%));
+}
+
+.seek::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(253, 255, 202, 0.26);
+}
+
+.seek::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: #fdffca;
+}
+
+.seek::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  /* centre the thumb on the 4px rail */
+  margin-top: -4.5px;
+  border: 1px solid rgba(71, 89, 0, 0.5);
+  border-radius: 50%;
+  background: #fdffca;
+  box-shadow: 0 1px 3px rgba(20, 26, 6, 0.45);
+}
+
+.seek::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border: 1px solid rgba(71, 89, 0, 0.5);
+  border-radius: 50%;
+  background: #fdffca;
+  box-shadow: 0 1px 3px rgba(20, 26, 6, 0.45);
+}
+
+.seek:focus-visible {
+  outline: 2px solid #f6c400;
+  outline-offset: 3px;
+  border-radius: 999px;
+}

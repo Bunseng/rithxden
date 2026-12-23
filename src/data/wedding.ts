@@ -89,6 +89,8 @@ export const venue = {
   name: 'ផ្ទះមង្គល ២',
   detail: '( នៅភោជនីយដ្ឋាន សមភាពថ្មី ) ក្រុងសៀមរាប',
   programmeLine: 'នៅភោជនីយដ្ឋាន សមភាពថ្មី ( អគារ A )',
+  /** Sits on its own line under programmeLine. */
+  programmeCity: 'ក្រុងសៀមរាប',
   mapsUrl: 'https://maps.app.goo.gl/Bo6Bd8ZnMNhkHtFn9',
 }
 
@@ -164,12 +166,12 @@ export const tracks = [
 ]
 
 export const gift = {
-  /** Cropped to the KHQR card alone — the ABA header, footer and the
-   *  account numbers that came with the original sheet are not published. */
+  /** The whole KHQR sheet, account numbers included — asked for, and the
+   *  couple's own accounts. Rebuilt from assets-src/brand/khqr-full.png. */
   qr: '/gift/khqr.png',
-  /** The crop's own aspect ratio, so the slot fills exactly and the QR is
+  /** The image's own aspect ratio, so the slot fills exactly and the QR is
    *  never cropped by object-fit. */
-  qrRatio: '800 / 1066',
+  qrRatio: '816 / 1434',
 }
 
 /** Who to ring about the day. */

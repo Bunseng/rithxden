@@ -16,7 +16,7 @@ const ICON_BTN: React.CSSProperties = {
 
 /** The cream control bar. The player itself lives in MusicProvider. */
 export function MusicPlayer() {
-  const { titles, index, select, playing, time, toggle, next, hasNext } = useMusic()
+  const { titles, index, select, ready, playing, time, progress, seek, toggle, next, hasNext } = useMusic()
 
   return (
     <>
@@ -114,6 +114,22 @@ export function MusicPlayer() {
           )}
         </div>
       </div>
+
+      {/* The seek line. A range input rather than a hand-rolled bar, so
+          dragging, tapping anywhere along it and the arrow keys all work
+          without writing any of it. --p paints the part already played. */}
+      <input
+        className="seek"
+        type="range"
+        min={0}
+        max={1000}
+        step={1}
+        value={Math.round(progress * 1000)}
+        onChange={(e) => seek(Number(e.target.value) / 1000)}
+        disabled={!ready}
+        aria-label="រំកិលបទចម្រៀង"
+        style={{ '--p': `${progress * 100}%`, width: 236, maxWidth: '100%' } as React.CSSProperties}
+      />
     </>
   )
 }
