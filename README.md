@@ -113,7 +113,8 @@ and the names can be moved behind a lookup instead.
 `public/og.jpg` is a screenshot of `src/components/OgCard.tsx` taken at
 1200x630 — a real page rather than text drawn into an image, because Khmer
 set inside SVG `<text>` puts its vowel signs and subscripts in the wrong
-place. Run `npm run og` after changing the names or the card.
+place. Run `npm run og` after changing the names or the card, and raise the
+`?v=` on `og:image` in `index.html`: chat apps keep a picture by its address.
 
 `og:image` **must** be an absolute URL or Telegram and Messenger drop the
 thumbnail without saying why. `%OG_ORIGIN%` in `index.html` is filled in at

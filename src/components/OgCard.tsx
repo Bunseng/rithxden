@@ -1,6 +1,5 @@
 import { couple, words } from '../data/wedding'
-import olive from '../assets/site/olive.webp'
-import pka from '../assets/site/pka.svg'
+import { photos, src } from '../data/gallery'
 import andSvg from '../assets/site/and.svg'
 
 /**
@@ -10,8 +9,16 @@ import andSvg from '../assets/site/and.svg'
  * inside SVG <text> — the vowel signs and subscripts land in the wrong
  * place. `npm run og` screenshots this and writes public/og.jpg.
  *
+ * The photo is gallery slot 2, the couple before Angkor Wat, with the words
+ * on an olive shade over its emptier left side. The placement below is made
+ * for that photo: change one and the other needs another look.
+ *
  * Reached at /?og=1; nothing links to it.
  */
+const PHOTO = photos[1]
+const GOLD: React.CSSProperties = { margin: 0, fontWeight: 600, lineHeight: 1.5, color: '#f6c400' }
+const NAME: React.CSSProperties = { margin: 0, fontSize: 62, fontWeight: 600, lineHeight: 1.4, color: '#fdffca' }
+
 export function OgCard() {
   return (
     <div
@@ -22,42 +29,41 @@ export function OgCard() {
         height: 630,
         overflow: 'hidden',
         background: '#5f720c',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        textAlign: 'center',
       }}
     >
       <img
-        src={olive}
+        src={src(PHOTO, 2000)}
         alt=""
-        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+        style={{ position: 'absolute', left: -10, top: -168, width: 1320, maxWidth: 'none', height: 'auto' }}
       />
-      <img
-        src={pka}
-        alt=""
-        style={{ position: 'absolute', top: -10, left: '50%', transform: 'translateX(-50%)', width: 1320, height: 'auto' }}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background:
+            'linear-gradient(90deg, rgba(58,71,6,.96) 0%, rgba(66,80,8,.9) 32%, rgba(74,90,10,.45) 46%, rgba(74,90,10,0) 58%)',
+        }}
       />
 
       <div
         style={{
-          position: 'relative',
+          position: 'absolute',
+          left: 20,
+          top: 0,
+          width: 500,
+          height: 630,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          marginTop: 56, // the garland weights the top; this re-centres optically
+          justifyContent: 'center',
+          textAlign: 'center',
         }}
       >
-        <p style={{ margin: 0, fontSize: 34, fontWeight: 500, lineHeight: 1.4, color: '#f6c400' }}>{words.title}</p>
-
-        <p style={{ margin: '26px 0 0', fontSize: 76, fontWeight: 500, lineHeight: 1.35, color: '#fdffca' }}>
-          {couple.groom.name}
-        </p>
-        <img src={andSvg} alt="" style={{ width: 330, height: 'auto', margin: '-10px 0' }} />
-        <p style={{ margin: 0, fontSize: 76, fontWeight: 500, lineHeight: 1.35, color: '#fdffca' }}>
-          {couple.bride.name}
-        </p>
+        <p style={{ ...GOLD, fontSize: 33 }}>{words.title}</p>
+        <p style={{ ...NAME, marginTop: 16 }}>{couple.groom.name}</p>
+        <img src={andSvg} alt="" style={{ width: 250, height: 'auto', margin: '-8px 0' }} />
+        <p style={NAME}>{couple.bride.name}</p>
+        <p style={{ ...GOLD, marginTop: 22, fontSize: 27 }}>ព្រហស្បតិ៍ ទី២១ ខែមករា ឆ្នាំ២០២៧</p>
       </div>
     </div>
   )

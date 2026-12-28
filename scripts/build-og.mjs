@@ -44,7 +44,8 @@ async function main() {
   const browser = await chromium.launch()
   try {
     const page = await browser.newPage({
-      viewport: { width: 1200, height: 630 },
+      // roomier than the card: the page keeps a strip free for a scrollbar
+      viewport: { width: 1240, height: 660 },
       deviceScaleFactor: 2, // render at 2x, then downsample for crisp type
     })
     const errors = []
