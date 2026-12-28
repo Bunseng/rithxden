@@ -11,31 +11,29 @@ export const photos: Photo[] = [
     "slug": "photo-01",
     "widths": [
       640,
-      1280,
-      2000
+      1220
     ],
-    "aspect": 0.6668,
-    "lqip": "data:image/webp;base64,UklGRtwAAABXRUJQVlA4INAAAABwBQCdASoUAB4APwFys1GrJqSiqAqpYCAJQBadMY2OGZeLuJsRTPYoGt8rdezlB1QhzWgAAP5SuwbEX7lKSthAlLwaQLRoCg8HLxE5/B1v+OThwiNRrv1ptxZqHIAIixEa9G0SjkXYdMhUyJKbz/QDEcvyfhSQf/IGStpXzMO7Z7UX3NfumqaL0KlGkgzE7fLaGdrg1oc+utqJg1f6Pe4zym6++xUbf6olsTJzw33v5cDgB9MhbKbA7p2PMraFOkf/rQUv3UuTEB4+cSANQAAA"
+    "aspect": 0.7871,
+    "lqip": "data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAADQBACdASoUABkAPwFysVIrJqSiqAqpYCAJQBfnAfB+dXl1/ynnp8iQ8rXVNV7vgAD+mAL14S2UrDr9qncKKi7Ss6IbUPzFHR/VN4d8O9TQYen93Cx2Hi3uVzFHxHjxBBAD88bwPsvgW7eaFDgo0aEeT91AA77XcznUqYWETP6HBzHSfCsEMfPP8XDYAA=="
   },
   {
     "slug": "photo-02",
     "widths": [
       640,
       1280,
-      2000
+      1476
     ],
-    "aspect": 0.6668,
-    "lqip": "data:image/webp;base64,UklGRtAAAABXRUJQVlA4IMQAAABQBgCdASoUAB4APwFmqk6rJSOiMAgBYCAJYwC2yywYYJoMX+m+qS2jKFx6NxeSHixPldEg+bD4MDf+AAD+ixA34/Ho4GK3qsRP5bf8ZqTzOIIn8+I260bf2NAc8gBbdEkdofHEsDgM0ixAt9FjpgdXvon9+yE1ciniI4vm4I3Kphu8Au6Sv85JTQCFOLMk+502DjlqrnWYwX84lEZpMcTPojSVpyEdEmMeNPfhWogfW08iBA2wGFdBFMUmp4j7iSBoAAAA"
+    "aspect": 1.5,
+    "lqip": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAQBACdASoUAA0APwFqrE8rJiQiMAgBYCAJbACsACHetBU8wMC4ziKIcAD+77xbhiz5EDLXQ3gMqARm/6t5P0U5Py3btPeccdCLM9KvOHVHL8cZANGxy486CanhAH/HygNCXonOxb+gu04SMAa9fHmIKypOOHMAAAA="
   },
   {
     "slug": "photo-03",
     "widths": [
       640,
-      1280,
-      2000
+      821
     ],
-    "aspect": 0.6668,
-    "lqip": "data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAABQBQCdASoUAB4APwFsrE8rJiQiMAgBYCAJYwC/OCHPA0iOKLisjVJKbOfEc3UQj6FfYIAA/lHjb4ubOGkiu+tnjrB+pwJlq5eQP2VRPWOst0+ZG7+2Q5YPBG2JOINMxaL3WeMQ/wjWMqqVMFBEam8ecRrAmLvHMe+4MJ76mVM/XhbsVxjNqRfpxb5oqWkhaRyWwk+lRLDhe2VXgXcX+06NnM/s0M0JysfxzMPak/AAAA=="
+    "aspect": 0.7121,
+    "lqip": "data:image/webp;base64,UklGRuwAAABXRUJQVlA4WAoAAAAQAAAAEwAAGwAAQUxQSBMAAAABD9D/iAgICQia/7sNiOh/SswkAFZQOCCyAAAAEAUAnQEqFAAcAD8BcrFSKyakoqgKqWAgCWQAnTNkAUiSrZUDT/ZzdrbX9AHOeOzQ4AD+Z8MeM/1wxWXzolFPtmZ4y9potEG+7CV9D285Fy8Mv6TA+QU/LFh4p4b7j6YFnnLogPo9579YUuE6lw8ai+5rEPvu60HK1gWFyAUshNo+NmhHd/2+qqpJoN2fXSH/IhNg67a9gsD6/zgvaole1FLCTTA1ME1mSaPjwWEksAAAAA=="
   },
   {
     "slug": "photo-04",
@@ -44,48 +42,81 @@ export const photos: Photo[] = [
       1280,
       2000
     ],
-    "aspect": 0.6668,
-    "lqip": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAAAQBQCdASoUAB4APwFqq08rJiOiMAgBYCAJZQCzgCHfLuB/TZyWVaT0E7lMWhENVUoAAP6LEBOG8d6EB3kiY0dt38EN33wLdEXL8izogxDzTNV1gNrXvHSudW+IBG7wLK1lrtCaYMZt2iwNoAYjM+tYXPpysZdkVJ+3TjXag6Q4SU94Qogk90QYq+yP3QNIKvN4eWsE/bwWl1VBt1wAAA=="
+    "aspect": 1.5004,
+    "lqip": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAAAQBACdASoUAA0APwFqrE8rJaQiMAgBYCAJbACw/f/gNpZdIRs23qtXnAD+rWs+kWEVXzaG7BVCGzo7ZRUVAFcryse+QdqYFDvI1bxnHmJaDqyggYPANP9zz+n8cW4VFAQc3jAaXweOoDyee3xEAA=="
   },
   {
     "slug": "photo-05",
     "widths": [
       640,
-      1280,
-      2000
+      881
     ],
-    "aspect": 0.6668,
-    "lqip": "data:image/webp;base64,UklGRsAAAABXRUJQVlA4ILQAAABQBQCdASoUAB4APwFqrE8rJiQiMAgBYCAJQBdgMZAVT9LDh72s1jqByFw/nzj9EsVadIAA/FyLvdOHvElMPb47X82Ai+3WlBhMrZ0zk9ar9zSvvc7+3rJNYEYbwRNX2ooSgGq86+DjZ2iapgULpsOO29iVsZW5Yt74jOc5o7HAO2Bw/Fj4yy7qU0E0/z6ljTjbM/Lyuwo33hPRn4v+Zdv+OF9VWw94GGtRrmtTTOS4D2rGAAA="
+    "aspect": 0.6975,
+    "lqip": "data:image/webp;base64,UklGRtIAAABXRUJQVlA4WAoAAAAQAAAAEwAAHAAAQUxQSBMAAAABD9D/iAgICQia/7sNiOh/SvwkAFZQOCCYAAAAMAUAnQEqFAAdAD8BdrNUKyckoygIAWAgCWQAnTMYAKgmTufzMnVYG06RqLq0SzAXQAAA/u/XTR9EDvvLlHI8hwONGhAxnb9sxrRXIxdv8s1Ar2m/JOj3b39+7Mo7P8ggsTttkn62msKvHnDTI4cOrozJJqKphv55Ik8b+PbczG8zycou3w02YE0rqNTIiiszbSAAbkWusAA="
   },
   {
     "slug": "photo-06",
     "widths": [
       640,
-      1280,
-      2000
+      887
     ],
-    "aspect": 0.6668,
-    "lqip": "data:image/webp;base64,UklGRsQAAABXRUJQVlA4ILgAAABQBQCdASoUAB4APwFqq06rJiOiMAgBYCAJQBbZA2+xo/nXr21CVLj3+1Crcx+Iq33fVAAA/o0f1rMdpsH0dleyS1IMask06cGOZly/F4IMij+yN13hKPQgg4el7jNRxsfP14Z9pu4mCDsP7ed2WNTvGAICjfaiRZiXB7//P0ewHemDWfpMCs32gcrwVsmCQaciow3Je7/mgy+y+yskGRKHRZFIpUBtLP9oXu9SDgCw8znNRrVU+AAA"
+    "aspect": 0.7416,
+    "lqip": "data:image/webp;base64,UklGRsQAAABXRUJQVlA4ILgAAAAwBQCdASoUABsAPwF0rlKrJqQiqAqpYCAJZgCdBagAWAawqrxNtn8tZQgkZ+Yg6u5nAAD+7AjntFYLKkEfE31HrvtLlpbdP0981DzxpGqt2R4BabG9c95eTGta4J3m2sCnwpYBDOpyFExOa+45pOHSYuPXWj+n45Vt9sejcs5MLdCThpZmcxI04NEGJVjAIUlWRYDe8Z+qRDgbmYlcmKepCqOILYlM46NfG5wM8aFds4CtGO/E34AA"
   },
   {
     "slug": "photo-07",
     "widths": [
       640,
-      1280,
-      2000
+      1188
     ],
-    "aspect": 0.6668,
-    "lqip": "data:image/webp;base64,UklGRroAAABXRUJQVlA4IK4AAABQBQCdASoUAB4APwFoq08rJaOiMAgBYCAJYgDCgYyUyZjueq52gdRoKakwNegfL5/E9AAA/lRnfTkktB40nLvxvrVylFBhUcwYq0T6t4VNvh/68IhZUhzPqf/aIeVOpL8E2IM18nF1uoNIWZ/SB+TCKE5z2PRa9aRXmnbI/NEoKabYSYWMVdBXx8N3Rt9YXFmuCblHpfRIFsHD+pHzWON91r7Q8e20/dIBpKwtUAA="
+    "aspect": 1.5,
+    "lqip": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAADQAwCdASoUAA0APwForE6rJiQiMAgBYCAJQBdgA89i649SxZ05JhgA/nHBhuBokcpcVkloBiRjpGsvOUr5+BPv18UNADVJgs5E4qLj4jGSR7WqdPXwLgKUXroO+mz3HHB8PneVBOC/fabJOhsxwAAA"
   },
   {
     "slug": "photo-08",
     "widths": [
       640,
+      891
+    ],
+    "aspect": 0.7303,
+    "lqip": "data:image/webp;base64,UklGRggBAABXRUJQVlA4WAoAAAAQAAAAEwAAGgAAQUxQSBMAAAABD9D/iAgICQia/7sNiOh/SpwkAFZQOCDOAAAAUAUAnQEqFAAbAD8BcrFSKyakoqgKqWAgCUAVHoIxt/CFIrdV4/qa1B2intlV5moL0hbAAP7cfr++01dWO4v0qQFkbe3G2ENmWHA5C0Go5AWZiFB2HCkc/tXAZD0g+guKDiW5+YopbGJ4wcrWvJ/I/1zBlqIB4o0Rf4iOHnmf3CG8YyDAWKFnKKsvcGLQOb6clxtNLGlW7vo3ZuHCdKlPIIair9U19TlLbUJTW6AKbNZW3Ci3cFWrq3zu4scY1AHsnjUaJoA1FYFAQKnNAAA="
+  },
+  {
+    "slug": "photo-09",
+    "widths": [
+      640,
+      1301
+    ],
+    "aspect": 1.5288,
+    "lqip": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAACQBACdASoUAA0APwForE6rJiQiMAgBYCAJZgCdMoGv/gPOmxAAT0bMG3AI2UAA/uNY0IgW9Xg6xe1ROvDGvn7qLsfBU8PFq6ZeY4cZL5gYo5jnIS4maAtTtRGCXaleKcDgLhvy+hB4tc+HdnRcjTW+nYaL51gruDlyltT0gN/cQ/ND7gAAAA=="
+  },
+  {
+    "slug": "photo-10",
+    "widths": [
+      640,
       1280,
-      2000
+      1707
     ],
     "aspect": 0.6668,
-    "lqip": "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAACQBQCdASoUAB4APwFsrE8rJiQiMAgBYCAJYwC7A3wIrIX+9vQXrdux56gPREdj6Axw+cmkAAD+kD2j58rsbGu10LgPztttPwjsi3wpuH/P5cE4zT25hh3mwMCjvHB8SIFFAds8eKEMPcyUbcKhf2ZCzw50pQUl+yZ5nC4u1Qt6/NmKu/4f1BwgIergBwlhVFrNK2kAAAA="
+    "lqip": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAAAQBQCdASoUAB4APwFqq08rJiOiMAgBYCAJZQCzgCHfLuB/TZyWVaT0E7lMWhENVUoAAP6LEBOG8d6EB3kiY0dt38EN33wLdEXL8izogxDzTNV1gNrXvHSudW+IBG7wLK1lrtCaYMZt2iwNoAYjM+tYXPpysZdkVJ+3TjXag6Q4SU94Qogk90QYq+yP3QNIKvN4eWsE/bwWl1VBt1wAAA=="
+  },
+  {
+    "slug": "photo-11",
+    "widths": [
+      640,
+      1378
+    ],
+    "aspect": 1.4995,
+    "lqip": "data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAADwAwCdASoUAA0APwFqrE6rJiQiMAgBYCAJbACdMoGvgAEt0A9MS6wAAP7mwBXz+bLhKvCnPsxlpzioppjLZyhx332V5RzlZKYjwayCuZw5eN2Bx0g0UmtgBNTUQwceb5koOULhBPveXgTBjdQwVK9zuAH1Ncl3b9WD7nEzIAacpig7t7BakY/bboQxdhYZxpA4xigEuM/Scyu/IAA="
+  },
+  {
+    "slug": "photo-12",
+    "widths": [
+      640,
+      1123
+    ],
+    "aspect": 1.4993,
+    "lqip": "data:image/webp;base64,UklGRr4AAABXRUJQVlA4WAoAAAAQAAAAEwAADAAAQUxQSBMAAAABD9D/iAgICQia/689iOh/SnwJAFZQOCCEAAAAEAQAnQEqFAANAD8BaqxPKyWkIjAIAWAgCUAVgARvMR4VpcK9/4ULRwAA/myadIXpb2BcoQRxU8++R61pxLVqg2mzhXFmg2WnjpFbuZMmxWcbwJTMP304NAPFObl1UuR0kT6cNQUrqH9SmntqBb8v8rj4LZBQocBvs2HThlZGEOleQAAA"
   }
 ]
 
@@ -93,6 +124,7 @@ export const photos: Photo[] = [
 export const srcSet = (p: Photo) =>
   p.widths.map((w) => `/photos/${p.slug}-${w}.webp ${w}w`).join(', ')
 
-/** Largest-but-one as the default src, so slow links do not fetch 2000px first. */
+/** The smallest rendition at least w wide, or the largest there is. The default
+ *  is 1280, so slow links do not fetch 2000px first. */
 export const src = (p: Photo, w = 1280) =>
-  `/photos/${p.slug}-${p.widths.includes(w) ? w : p.widths[0]}.webp`
+  `/photos/${p.slug}-${p.widths.find((x) => x >= w) ?? p.widths[p.widths.length - 1]}.webp`

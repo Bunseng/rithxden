@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { Butterflies, type ButterflySpec } from './Butterfly'
 import { Lightbox } from './Lightbox'
 import { PictureSlot, TitleBanner } from './bits'
@@ -12,9 +12,8 @@ const BUTTERFLIES: ButterflySpec[] = [
 ]
 
 /**
- * Twelve slots, as designed. We only have eight photographs, so they cycle —
- * every slot is filled rather than leaving grey placeholders. Drop more files
- * into assets-src/photos and re-run `npm run photos` and this fills out.
+ * Twelve slots, one photograph each: slot n shows photo n. Should there ever
+ * be fewer photos than slots they cycle, rather than leaving grey placeholders.
  */
 const photoFor = (i: number) => (photos.length ? photoSrc(photos[i % photos.length], 1280) : undefined)
 /** The viewer gets the largest rendition, not the grid-sized one. */
@@ -33,22 +32,34 @@ const REVEAL = (() => {
   )
 })()
 
-const COL: React.CSSProperties = { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }
+const COL: React.CSSProperties = { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 9 }
 
 export function Gallery() {
   const [open, setOpen] = useState<number | null>(null)
 
+  const grid = useRef<HTMLDivElement>(null)
+  const tileOf = useCallback(
+    (i: number) => grid.current?.querySelector<HTMLElement>(`[data-slot="${i}"]`) ?? null,
+    [],
+  )
+
   // Every slot in reading order, so the viewer pages through the grid the
   // way it is laid out rather than the order the photos happen to be in.
-  const full = gallerySlots.map((_, i) => fullFor(i))
+  const full = gallerySlots.map((_, i) => ({
+    src: fullFor(i),
+    thumb: photoFor(i),
+    aspect: photos[i % photos.length]?.aspect ?? 1,
+  }))
 
   const slot = (i: number) => {
     const s = gallerySlots[i]
     return (
       <PictureSlot
         key={i}
+        slot={i}
         caption={s.caption}
         ratio={s.ratio}
+        position={s.position}
         src={photoFor(i)}
         reveal={REVEAL[i]}
         onOpen={() => setOpen(i)}
@@ -79,32 +90,40 @@ export function Gallery() {
           {words.galleryHeading}
         </TitleBanner>
 
-        <div style={{ width: '83.2%', marginTop: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {/* row A — two columns */}
+        <div ref={grid} style={{ width: '83.2%', marginTop: 16, display: 'flex', flexDirection: 'column', gap: 9 }}>
+          {/* tall over wide, beside wide over tall */}
           <div style={{ display: 'flex', gap: 10 }}>
-            <div style={{ ...COL, gap: 6 }}>
+            <div style={COL}>
               {slot(0)}
-              {slot(1)}
-            </div>
-            <div style={{ ...COL, gap: 9 }}>
-              {slot(2)}
               {slot(3)}
+            </div>
+            <div style={COL}>
+              {slot(1)}
+              {slot(2)}
             </div>
           </div>
 
-          {slot(4)}
-
-          {/* row B — two columns of three */}
+          {/* two alike, side by side */}
           <div style={{ display: 'flex', gap: 10 }}>
-            <div style={{ ...COL, gap: 9 }}>
-              {slot(5)}
-              {slot(6)}
-              {slot(7)}
+            <div style={COL}>
+              {slot(4)}
             </div>
-            <div style={{ ...COL, gap: 8 }}>
+            <div style={COL}>
+              {slot(5)}
+            </div>
+          </div>
+
+          {slot(6)}
+
+          {/* tall over wide, beside wide over tall */}
+          <div style={{ display: 'flex', gap: 10 }}>
+            <div style={COL}>
+              {slot(7)}
+              {slot(10)}
+            </div>
+            <div style={COL}>
               {slot(8)}
               {slot(9)}
-              {slot(10)}
             </div>
           </div>
 
@@ -113,7 +132,7 @@ export function Gallery() {
       </div>
 
       {open !== null && photos.length > 0 && (
-        <Lightbox photos={full} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />
+        <Lightbox photos={full} index={open} tileOf={tileOf} onIndex={setOpen} onClose={() => setOpen(null)} />
       )}
     </section>
   )

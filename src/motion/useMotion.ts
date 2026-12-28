@@ -54,6 +54,27 @@ export function useMotion(deps: unknown[] = []) {
       if (!document.body.animate) return
       anims = []
 
+      const reveal = (el: HTMLElement) => {
+        const b = base(el)
+        const a = el.animate(
+          [
+            { opacity: 0, transform: b + (OFFSETS[el.dataset.reveal ?? 'up'] || OFFSETS.up), filter: 'blur(4px)' },
+            { opacity: 1, transform: b + 'none', filter: 'blur(0)' },
+          ],
+          {
+            duration: REVEAL_MS,
+            // an element's own delay wins; otherwise it waits its turn
+            delay: +(el.dataset.delay || 0) + +(el.dataset.seq || 0) * STEP_MS,
+            easing: 'cubic-bezier(.2,.7,.2,1)',
+            fill: 'backwards',
+          },
+        )
+        anims.push(a)
+        return a
+      }
+      // reveals already in place but waiting on their first frame
+      const held = new Map<Element, Animation>()
+
       if ('IntersectionObserver' in window) {
         io = new IntersectionObserver(
           (entries) => {
@@ -61,22 +82,7 @@ export function useMotion(deps: unknown[] = []) {
               if (!en.isIntersecting) continue
               const el = en.target as HTMLElement
               io?.unobserve(el)
-              const b = base(el)
-              anims.push(
-                el.animate(
-                [
-                  { opacity: 0, transform: b + (OFFSETS[el.dataset.reveal ?? 'up'] || OFFSETS.up), filter: 'blur(4px)' },
-                  { opacity: 1, transform: b + 'none', filter: 'blur(0)' },
-                ],
-                {
-                  duration: REVEAL_MS,
-                  // an element's own delay wins; otherwise it waits its turn
-                  delay: +(el.dataset.delay || 0) + +(el.dataset.seq || 0) * STEP_MS,
-                  easing: 'cubic-bezier(.2,.7,.2,1)',
-                  fill: 'backwards',
-                },
-                ),
-              )
+              ;(held.get(el) ?? reveal(el)).play()
             }
           },
           { threshold: 0 },
@@ -88,6 +94,15 @@ export function useMotion(deps: unknown[] = []) {
             if (!el.dataset.delay) el.dataset.seq = String(Math.min(i, MAX_STEP))
           })
         }
+        // The iris uncovers the first screen gradually, and the observer only
+        // speaks up once an item is uncovered: too late, it has been seen. So
+        // those are held at their first frame from the start.
+        document.querySelectorAll<HTMLElement>('.is-opening [data-reveal]').forEach((el) => {
+          if (el.getBoundingClientRect().top > window.innerHeight * 1.2) return
+          const a = reveal(el)
+          a.pause()
+          held.set(el, a)
+        })
         document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => io?.observe(el))
       }
 

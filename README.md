@@ -14,7 +14,7 @@ section for section: the same layout values, assets, palette and motion.
 | --- | --- |
 | `npm run dev` | dev server on :5199 |
 | `npm run build` | production build |
-| `npm run photos` | re-encode `assets-src/photos/` to WebP (640/1280/2000), strip GPS/EXIF, regenerate `src/data/gallery.ts` |
+| `npm run photos` | re-encode `assets-src/photos/` to WebP (640/1280/2000, or the photo's own width if smaller; photo n fills gallery slot n), strip GPS/EXIF, regenerate `src/data/gallery.ts` |
 | `npm run guests:template` | write a blank `assets-src/guests.xlsx` to fill in |
 | `npm run guests` | rebuild `src/data/guests.ts` from that sheet (or from a Google Sheet URL), write each link back into it, and print them |
 | `npm run og` | re-render the link-preview thumbnail (`public/og.jpg`) from `OgCard` |

@@ -138,22 +138,23 @@ export const programme: Rite[] = [
 ]
 
 /**
- * The gallery's twelve slots, in the original's reading order. `col` places
- * each slot in the two-column rows; `full` spans the width.
+ * The gallery's twelve slots. Slot n shows photo n, so the numbers here are
+ * the numbers in assets-src/photos. `col` is the side a slot sits on; `full`
+ * spans the width. `position` is which part of the photo survives the crop.
  */
 export const gallerySlots = [
-  { caption: 'រូបភាព ១', ratio: '200 / 260', group: 'a', col: 0 },
-  { caption: 'រូបភាព ៣', ratio: '202 / 123', group: 'a', col: 0 },
-  { caption: 'រូបភាព ២', ratio: '200 / 114', group: 'a', col: 1 },
-  { caption: 'រូបភាព ៤', ratio: '200 / 265', group: 'a', col: 1 },
-  { caption: 'រូបភាព ៥', ratio: '411 / 226', group: 'full1', col: 0 },
-  { caption: 'រូបភាព ៦', ratio: '198 / 212', group: 'b', col: 0 },
-  { caption: 'រូបភាព ៨', ratio: '200 / 229', group: 'b', col: 0 },
-  { caption: 'រូបភាព ១០', ratio: '200 / 150', group: 'b', col: 0 },
-  { caption: 'រូបភាព ៧', ratio: '200 / 146', group: 'b', col: 1 },
-  { caption: 'រូបភាព ៩', ratio: '200 / 160', group: 'b', col: 1 },
-  { caption: 'រូបភាព ១១', ratio: '200 / 288', group: 'b', col: 1 },
-  { caption: 'រូបភាព ១២', ratio: '412 / 200', group: 'full2', col: 0 },
+  { caption: 'រូបភាព ១', ratio: '237 / 309', group: 'a', col: 0, position: '50% 50%' },
+  { caption: 'រូបភាព ២', ratio: '237 / 147', group: 'a', col: 1, position: '50% 18%' },
+  { caption: 'រូបភាព ៣', ratio: '237 / 309', group: 'a', col: 1, position: '50% 50%' },
+  { caption: 'រូបភាព ៤', ratio: '237 / 147', group: 'a', col: 0, position: '50% 100%' },
+  { caption: 'រូបភាព ៥', ratio: '237 / 258', group: 'pair', col: 0, position: '50% 50%' },
+  { caption: 'រូបភាព ៦', ratio: '237 / 258', group: 'pair', col: 1, position: '50% 42%' },
+  { caption: 'រូបភាព ៧', ratio: '489 / 272', group: 'full1', col: 0, position: '50% 74%' },
+  { caption: 'រូបភាព ៨', ratio: '237 / 311', group: 'b', col: 0, position: '50% 50%' },
+  { caption: 'រូបភាព ៩', ratio: '237 / 143', group: 'b', col: 1, position: '50% 25%' },
+  { caption: 'រូបភាព ១០', ratio: '237 / 311', group: 'b', col: 1, position: '50% 25%' },
+  { caption: 'រូបភាព ១១', ratio: '237 / 143', group: 'b', col: 0, position: '50% 0%' },
+  { caption: 'រូបភាព ១២', ratio: '489 / 275', group: 'full2', col: 0, position: '50% 75%' },
 ] as const
 
 /**

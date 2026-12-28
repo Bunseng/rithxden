@@ -95,17 +95,21 @@ export function PictureSlot({
   src,
   ratio,
   fit = 'cover',
+  position,
   background = '#e3e3de',
   color = '#5a5a50',
   fontSize = 13,
   style,
   onOpen,
   reveal = 'zoom',
+  slot,
 }: {
   caption: string
   src?: string
   ratio?: string
   fit?: 'cover' | 'contain'
+  /** object-position: which part of the photo the crop keeps. */
+  position?: string
   background?: string
   color?: string
   fontSize?: number
@@ -114,11 +118,14 @@ export function PictureSlot({
   onOpen?: () => void
   /** Which way it comes in — the gallery sends its two columns inwards. */
   reveal?: 'up' | 'left' | 'right' | 'zoom' | 'fade'
+  /** Marks the slot so the full-screen view can find it to zoom from and to. */
+  slot?: number
 }) {
   const interactive = !!onOpen && !!src
   return (
     <div
       data-reveal={reveal}
+      data-slot={slot}
       role={interactive ? 'button' : undefined}
       tabIndex={interactive ? 0 : undefined}
       aria-label={interactive ? caption : undefined}
@@ -154,7 +161,7 @@ export function PictureSlot({
           src={src}
           alt=""
           loading="lazy"
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: fit }}
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: fit, objectPosition: position }}
           onError={(e) => e.currentTarget.remove()}
         />
       )}

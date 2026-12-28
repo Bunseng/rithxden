@@ -229,7 +229,7 @@ async function run() {
 
     // open the invitation
     await page.locator('#btn-open').click()
-    await page.waitForTimeout(1200)
+    await page.waitForTimeout(3300) // the iris runs 3000ms
     await page.waitForSelector('#invite', { timeout: 5000 }).catch(() => note(vp.name, 'invitation never appeared'))
 
     // walk every section in document order
@@ -272,7 +272,7 @@ async function run() {
     } else {
       await tile.scrollIntoViewIfNeeded()
       await tile.click()
-      await page.waitForTimeout(900)
+      await page.waitForTimeout(1500)
       await page.screenshot({ path: path.join(dir, '08-lightbox.png') })
 
       const fit = await page.evaluate(() => {
@@ -304,7 +304,7 @@ async function run() {
       if (counter !== '2 / 12') note(vp.name, `arrow key did not advance: counter is ${counter}`)
 
       await page.keyboard.press('Escape')
-      await page.waitForTimeout(400)
+      await page.waitForTimeout(1200)
       if (await page.locator('[role="dialog"]').count()) note(vp.name, 'Escape did not close the viewer')
       const locked = await page.evaluate(() => document.body.style.overflow)
       if (locked === 'hidden') note(vp.name, 'page scroll left locked after closing the viewer')

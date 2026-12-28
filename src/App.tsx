@@ -18,7 +18,7 @@ const isOgCard = typeof location !== 'undefined' && new URLSearchParams(location
 
 /** How long the iris takes to sweep the screen. Must match --open-ms in
     global.css, which drives the animations themselves. */
-const OPEN_MS = 1400
+const OPEN_MS = 3000
 
 type Phase = 'cover' | 'opening' | 'open'
 

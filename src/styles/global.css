@@ -54,7 +54,10 @@ a:focus-visible {
 /* Kept in step with OPEN_MS in App.tsx, which unmounts the cover when the
    sweep ends. */
 :root {
-  --open-ms: 1400ms;
+  --open-ms: 3000ms;
+  /* Gentle at both ends. The circle has filled a phone by about 40% of its
+     radius, so a curve that rushes the middle looks abrupt at any length. */
+  --open-ease: cubic-bezier(0.45, 0.02, 0.5, 1);
 }
 
 /* The open transition.
@@ -73,7 +76,7 @@ a:focus-visible {
   /* above the cover (z 50), which stays on screen for the whole sweep */
   position: relative;
   z-index: 55;
-  animation: iris-in var(--open-ms) cubic-bezier(0.62, 0.02, 0.2, 1) both;
+  animation: iris-in var(--open-ms) var(--open-ease) both;
   transform-origin: 50% 50svh;
   will-change: clip-path, transform;
 }
@@ -95,7 +98,7 @@ a:focus-visible {
   border-radius: 50%;
   box-shadow: 0 0 34px 12px rgba(255, 215, 15, 0.55), inset 0 0 34px 10px rgba(255, 215, 15, 0.35);
   pointer-events: none;
-  animation: iris-ring var(--open-ms) cubic-bezier(0.62, 0.02, 0.2, 1) both;
+  animation: iris-ring var(--open-ms) var(--open-ease) both;
 }
 
 @keyframes iris-in {
@@ -103,6 +106,10 @@ a:focus-visible {
     clip-path: circle(0px at 50% 50svh);
     transform: scale(1.16);
     opacity: 0.4;
+  }
+  /* solid early on, or the cover's words show through the card's */
+  22% {
+    opacity: 1;
   }
   to {
     clip-path: circle(155vmax at 50% 50svh);

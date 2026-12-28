@@ -1,11 +1,14 @@
 /**
  * Photo pipeline.
  *
- *   assets-src/photos/*.jpg  ->  public/photos/<slug>-{640,1280,2000}.webp
+ *   assets-src/photos/*  ->  public/photos/<slug>-{640,1280,2000}.webp
+ *
+ * A photo smaller than 2000px stops at its own width instead, so the
+ * full-screen view always has everything the original had.
  *
  * Sharp drops all metadata unless you explicitly ask for it with
  * .withMetadata(), so GPS / EXIF is stripped simply by never calling it.
- * We verify that afterwards with exifr rather than trusting it.
+ * We verify that afterwards rather than trusting it.
  *
  * Also emits:
  *   src/data/gallery.ts   generated manifest (slug, aspect, LQIP data URI)
@@ -14,12 +17,17 @@
 import { readdir, mkdir, writeFile, rm } from 'node:fs/promises'
 import path from 'node:path'
 import sharp from 'sharp'
-import exifr from 'exifr'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const SRC = path.join(ROOT, 'assets-src/photos')
 const OUT = path.join(ROOT, 'public/photos')
 const WIDTHS = [640, 1280, 2000]
+
+/** The renditions for a photo: never upscaled, and none within 10% of the last. */
+const widthsFor = (native) => {
+  const top = Math.min(native, WIDTHS.at(-1))
+  return [...WIDTHS.filter((w) => w < top * 0.9), top]
+}
 
 /** "pre-photo -3.jpg" -> "photo-03" */
 const slugify = (file) => {
@@ -46,8 +54,9 @@ async function main() {
     const slug = slugify(file)
     const { width, height } = await sharp(input).metadata()
 
-    for (const w of WIDTHS) {
-      if (w > width * 1.2) continue // never upscale beyond a hair
+    const widths = widthsFor(width)
+
+    for (const w of widths) {
       await sharp(input)
         .rotate() // bake in EXIF orientation before we throw EXIF away
         .resize({ width: w, withoutEnlargement: true })
@@ -56,15 +65,14 @@ async function main() {
     }
 
     // Confirm the largest output really carries no GPS / EXIF.
-    const largest = WIDTHS.filter((w) => w <= width * 1.2).pop() ?? WIDTHS[0]
-    const leaked = await exifr.parse(path.join(OUT, `${slug}-${largest}.webp`), { gps: true }).catch(() => null)
-    if (leaked && Object.keys(leaked).length) {
-      throw new Error(`${slug}: metadata survived the conversion: ${Object.keys(leaked).join(', ')}`)
-    }
+    const largest = widths.at(-1)
+    const out = await sharp(path.join(OUT, `${slug}-${largest}.webp`)).metadata()
+    const leaked = ['exif', 'xmp', 'iptc'].filter((k) => out[k])
+    if (leaked.length) throw new Error(`${slug}: metadata survived the conversion: ${leaked.join(', ')}`)
 
     manifest.push({
       slug,
-      widths: WIDTHS.filter((w) => w <= width * 1.2),
+      widths,
       aspect: +(width / height).toFixed(4),
       lqip: await lqip(input),
     })
@@ -85,9 +93,10 @@ export const photos: Photo[] = ${JSON.stringify(manifest, null, 2)}
 export const srcSet = (p: Photo) =>
   p.widths.map((w) => \`/photos/\${p.slug}-\${w}.webp \${w}w\`).join(', ')
 
-/** Largest-but-one as the default src, so slow links do not fetch 2000px first. */
+/** The smallest rendition at least w wide, or the largest there is. The default
+ *  is 1280, so slow links do not fetch 2000px first. */
 export const src = (p: Photo, w = 1280) =>
-  \`/photos/\${p.slug}-\${p.widths.includes(w) ? w : p.widths[0]}.webp\`
+  \`/photos/\${p.slug}-\${p.widths.find((x) => x >= w) ?? p.widths[p.widths.length - 1]}.webp\`
 `
   await writeFile(path.join(ROOT, 'src/data/gallery.ts'), ts)
   console.log(`\n  manifest -> src/data/gallery.ts (${manifest.length} photos)`)
