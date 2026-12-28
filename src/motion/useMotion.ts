@@ -50,6 +50,11 @@ export function useMotion(deps: unknown[] = []) {
       anims.push(el.animate(frames, { iterations: Infinity, easing: 'ease-in-out', ...opts }))
     }
 
+    /** Everything this pass should start: not the invitation while it waits
+     *  behind the cover, nor the cover once it is on its way out. */
+    const all = (sel: string) =>
+      [...document.querySelectorAll<HTMLElement>(sel)].filter((el) => !el.closest('.is-waiting, .is-leaving'))
+
     const start = () => {
       if (!document.body.animate) return
       anims = []
@@ -88,7 +93,7 @@ export function useMotion(deps: unknown[] = []) {
           { threshold: 0 },
         )
         // number the items within each section so they can come in in order
-        for (const sec of document.querySelectorAll('#cover, #invite section')) {
+        for (const sec of all('#cover, #invite section')) {
           const items = sec.querySelectorAll<HTMLElement>('[data-reveal]')
           items.forEach((el, i) => {
             if (!el.dataset.delay) el.dataset.seq = String(Math.min(i, MAX_STEP))
@@ -97,24 +102,24 @@ export function useMotion(deps: unknown[] = []) {
         // The iris uncovers the first screen gradually, and the observer only
         // speaks up once an item is uncovered: too late, it has been seen. So
         // those are held at their first frame from the start.
-        document.querySelectorAll<HTMLElement>('.is-opening [data-reveal]').forEach((el) => {
+        all('.is-opening [data-reveal]').forEach((el) => {
           if (el.getBoundingClientRect().top > window.innerHeight * 1.2) return
           const a = reveal(el)
           a.pause()
           held.set(el, a)
         })
-        document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => io?.observe(el))
+        all('[data-reveal]').forEach((el) => io?.observe(el))
       }
 
       // butterfly wings
-      document.querySelectorAll('[data-flutter]').forEach((el, i) =>
+      all('[data-flutter]').forEach((el, i) =>
         loop(el, [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0.3)' }, { transform: 'scaleX(1)' }], {
           duration: 340 + (i % 3) * 70,
         }),
       )
 
       // butterflies wandering across the section
-      document.querySelectorAll<HTMLElement>('[data-drift]').forEach((el, i) => {
+      all('[data-drift]').forEach((el, i) => {
         const dx = +(el.dataset.dx || 60)
         const dy = +(el.dataset.dy || -40)
         loop(
@@ -130,7 +135,7 @@ export function useMotion(deps: unknown[] = []) {
         )
       })
 
-      document.querySelectorAll<HTMLElement>('[data-float]').forEach((el) =>
+      all('[data-float]').forEach((el) =>
         loop(
           el,
           [
@@ -142,7 +147,7 @@ export function useMotion(deps: unknown[] = []) {
         ),
       )
 
-      document.querySelectorAll<HTMLElement>('[data-sway]').forEach((el) => {
+      all('[data-sway]').forEach((el) => {
         el.style.transformOrigin = '50% 0'
         loop(
           el,
@@ -155,7 +160,7 @@ export function useMotion(deps: unknown[] = []) {
         )
       })
 
-      document.querySelectorAll<HTMLElement>('[data-pulse]').forEach((el) =>
+      all('[data-pulse]').forEach((el) =>
         loop(
           el,
           [
@@ -171,7 +176,7 @@ export function useMotion(deps: unknown[] = []) {
       )
 
       // a slow 3D sway — the parent supplies the perspective
-      document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((el) =>
+      all('[data-tilt]').forEach((el) =>
         loop(
           el,
           [
@@ -187,7 +192,7 @@ export function useMotion(deps: unknown[] = []) {
       // then dark for the rest of the cycle, so they blink rather than
       // pulse. Each keeps its own delay and duration, so the scatter
       // never falls into step with itself.
-      document.querySelectorAll<HTMLElement>('[data-twinkle]').forEach((el) =>
+      all('[data-twinkle]').forEach((el) =>
         loop(
           el,
           [
@@ -210,7 +215,7 @@ export function useMotion(deps: unknown[] = []) {
         ),
       )
 
-      document.querySelectorAll('[data-glow]').forEach((el) =>
+      all('[data-glow]').forEach((el) =>
         loop(
           el,
           [
@@ -228,7 +233,12 @@ export function useMotion(deps: unknown[] = []) {
       // Only what this hook started. document.getAnimations() would also
       // cancel CSS animations belonging to components (the walking couple,
       // the lightbox), which never restart once cancelled.
-      anims.forEach((a) => a.cancel())
+      // The cover on its way out keeps what it has: cancelled and started
+      // again, its words would vanish and rise a second time on the tap.
+      anims.forEach((a) => {
+        const el = (a.effect as KeyframeEffect | null)?.target
+        if (!el?.closest('.is-leaving')) a.cancel()
+      })
       anims = []
     }
 

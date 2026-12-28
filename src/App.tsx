@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { startTransition, useEffect, useRef, useState } from 'react'
 import { Cover } from './components/Cover'
 import { InvitationCard } from './components/InvitationCard'
 import { SaveTheDate } from './components/SaveTheDate'
@@ -18,12 +18,17 @@ const isOgCard = typeof location !== 'undefined' && new URLSearchParams(location
 
 /** How long the iris takes to sweep the screen. Must match --open-ms in
     global.css, which drives the animations themselves. */
-const OPEN_MS = 3000
+const OPEN_MS = 2400
+
+/** When the invitation is built behind the cover: once the cover's own
+    entrance has finished, so neither gets in the other's way. */
+const PREPARE_MS = 2600
 
 type Phase = 'cover' | 'opening' | 'open'
 
 function Shell() {
   const [phase, setPhase] = useState<Phase>('cover')
+  const [prepared, setPrepared] = useState(false)
   const timer = useRef(0)
 
   // Re-run the whole motion pass once the invitation mounts: an
@@ -31,6 +36,15 @@ function Shell() {
   useMotion([phase !== 'cover'])
 
   useEffect(() => () => clearTimeout(timer.current), [])
+
+  // Building the whole invitation takes a phone over half a second. Done on
+  // the tap, that is a freeze just as the iris should start; so it is done
+  // ahead, out of sight, while the guest reads the cover.
+  useEffect(() => {
+    if (isOgCard) return
+    const t = window.setTimeout(() => startTransition(() => setPrepared(true)), PREPARE_MS)
+    return () => clearTimeout(t)
+  }, [])
 
   // The cover stays mounted underneath while the iris opens, so the two
   // are seen together for the length of the sweep; it leaves at the end.
@@ -52,15 +66,17 @@ function Shell() {
   return (
     <>
       {phase !== 'open' && <Cover onOpen={start} leaving={opening} />}
-      {phase !== 'cover' && <Invite opening={opening} />}
+      {(prepared || phase !== 'cover') && (
+        <Invite className={phase === 'cover' ? 'is-waiting' : opening ? 'is-opening' : undefined} />
+      )}
       {opening && <div className="iris-ring" aria-hidden="true" />}
     </>
   )
 }
 
-function Invite({ opening }: { opening: boolean }) {
+function Invite({ className }: { className?: string }) {
   return (
-    <div id="invite" className={opening ? 'is-opening' : undefined}>
+    <div id="invite" className={className}>
       <div
         style={{
           position: 'relative',

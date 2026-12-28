@@ -27,6 +27,14 @@ body {
   box-sizing: border-box;
 }
 
+/* The scrollbar's room is kept from the start, so its arrival when the
+   invitation opens does not nudge everything sideways. */
+html {
+  scrollbar-gutter: stable;
+  /* the olive texture's average, for that strip */
+  background: #687f0c;
+}
+
 /* Nothing may scroll sideways, anywhere. */
 html,
 body {
@@ -54,31 +62,43 @@ a:focus-visible {
 /* Kept in step with OPEN_MS in App.tsx, which unmounts the cover when the
    sweep ends. */
 :root {
-  --open-ms: 3000ms;
-  /* Gentle at both ends. The circle has filled a phone by about 40% of its
-     radius, so a curve that rushes the middle looks abrupt at any length. */
-  --open-ease: cubic-bezier(0.45, 0.02, 0.5, 1);
+  --open-ms: 2400ms;
+  --open-ease: cubic-bezier(0.45, 0.02, 0.4, 1);
 }
 
 /* The open transition.
 
    Tapping សូមចុចបើកធៀប irises the invitation open from the middle of the
-   screen: a circle of it grows out to the corners while the cover zooms
-   past the viewer and a ring of gold light rides the growing edge.
+   screen: a circle of it grows out to the corners while the cover fades and
+   a ring of gold light rides the growing edge.
 
-   The ring is a 310vmax square scaled 0 -> 1, so its radius sweeps
-   0 -> 155vmax, exactly the clip circle's radius; same duration and
-   same easing on both keeps the light welded to the wavefront.
+   A circle of 80vmax clears the corners of any screen (the furthest is 71).
+   The ring is a 160vmax square scaled 0 -> 1, so its radius is the clip
+   circle's throughout; same duration and same easing on both keeps the light
+   welded to the wavefront.
+
+   Kept light on purpose, for phones: nothing is blurred, nothing is drawn
+   much bigger than the screen, and the card opens at its true size, so its
+   edges are never cut off on the way.
 
    Driven from App.tsx; reduced motion skips straight to the invitation,
    so these never run. */
+
+/* Built and laid out behind the cover, ready for the tap. */
+.is-waiting {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  visibility: hidden;
+}
+
 .is-opening {
   /* above the cover (z 50), which stays on screen for the whole sweep */
   position: relative;
   z-index: 55;
   animation: iris-in var(--open-ms) var(--open-ease) both;
-  transform-origin: 50% 50svh;
-  will-change: clip-path, transform;
+  will-change: clip-path;
 }
 
 .is-leaving {
@@ -91,12 +111,13 @@ a:focus-visible {
   top: 50svh;
   left: 50%;
   z-index: 60;
-  width: 310vmax;
-  height: 310vmax;
+  width: 160vmax;
+  height: 160vmax;
   margin: 0;
   border: 2px solid #ffd70f;
   border-radius: 50%;
-  box-shadow: 0 0 34px 12px rgba(255, 215, 15, 0.55), inset 0 0 34px 10px rgba(255, 215, 15, 0.35);
+  box-shadow: 0 0 24px 8px rgba(255, 215, 15, 0.45);
+  will-change: transform, opacity;
   pointer-events: none;
   animation: iris-ring var(--open-ms) var(--open-ease) both;
 }
@@ -104,17 +125,9 @@ a:focus-visible {
 @keyframes iris-in {
   from {
     clip-path: circle(0px at 50% 50svh);
-    transform: scale(1.16);
-    opacity: 0.4;
-  }
-  /* solid early on, or the cover's words show through the card's */
-  22% {
-    opacity: 1;
   }
   to {
-    clip-path: circle(155vmax at 50% 50svh);
-    transform: scale(1);
-    opacity: 1;
+    clip-path: circle(80vmax at 50% 50svh);
   }
 }
 
@@ -136,12 +149,10 @@ a:focus-visible {
   from {
     transform: scale(1);
     opacity: 1;
-    filter: blur(0px);
   }
   to {
-    transform: scale(1.35);
+    transform: scale(1.06);
     opacity: 0;
-    filter: blur(7px);
   }
 }
 

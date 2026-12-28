@@ -229,7 +229,7 @@ async function run() {
 
     // open the invitation
     await page.locator('#btn-open').click()
-    await page.waitForTimeout(3300) // the iris runs 3000ms
+    await page.waitForTimeout(2700) // the iris runs 2400ms
     await page.waitForSelector('#invite', { timeout: 5000 }).catch(() => note(vp.name, 'invitation never appeared'))
 
     // walk every section in document order
