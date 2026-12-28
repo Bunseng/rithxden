@@ -17,7 +17,7 @@ section for section: the same layout values, assets, palette and motion.
 | `npm run photos` | re-encode `assets-src/photos/` to WebP (640/1280/2000, or the photo's own width if smaller; photo n fills gallery slot n), strip GPS/EXIF, regenerate `src/data/gallery.ts` |
 | `npm run guests:template` | write a blank `assets-src/guests.xlsx` to fill in |
 | `npm run guests` | rebuild `src/data/guests.ts` from that sheet (or from a Google Sheet URL), write each link back into it, and print them |
-| `npm run og` | re-render the link-preview thumbnail (`public/og.jpg`) from `OgCard` |
+| `npm run og` | make the link-preview thumbnail (`public/og.jpg`) from `assets-src/thumbnail.jpg` |
 | `npm run qa` | Playwright screenshots at 320×568, 390×844, 740×360, 1280×800 + layout assertions → `qa-shots/` |
 | `npm run lint` / `npm run typecheck` | oxlint / tsc |
 
@@ -110,11 +110,9 @@ and the names can be moved behind a lookup instead.
 
 ## Link preview
 
-`public/og.jpg` is a screenshot of `src/components/OgCard.tsx` taken at
-1200x630 — a real page rather than text drawn into an image, because Khmer
-set inside SVG `<text>` puts its vowel signs and subscripts in the wrong
-place. Run `npm run og` after changing the names or the card, and raise the
-`?v=` on `og:image` in `index.html`: chat apps keep a picture by its address.
+`public/og.jpg` is the couple's own design, `assets-src/thumbnail.jpg`, at
+1200x630. The names and date are part of the picture, so a change to either
+needs a new design. Run `npm run og` after replacing it, and raise the `?v=` on `og:image` in `index.html`: chat apps keep a picture by its address.
 
 `og:image` **must** be an absolute URL or Telegram and Messenger drop the
 thumbnail without saying why. `%OG_ORIGIN%` in `index.html` is filled in at
