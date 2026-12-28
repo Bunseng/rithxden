@@ -91,7 +91,10 @@ export const venue = {
   programmeLine: 'នៅភោជនីយដ្ឋាន សមភាពថ្មី ( អគារ A )',
   /** Sits on its own line under programmeLine. */
   programmeCity: 'ក្រុងសៀមរាប',
-  mapsUrl: 'https://maps.app.goo.gl/Bo6Bd8ZnMNhkHtFn9',
+  /** Sampheap Thmei Restaurant, Building A: that building's own pin, not the
+   *  restaurant's. */
+  mapsUrl:
+    'https://www.google.com/maps/place/Sampheap+Thmei+Restaurant+Building+A/@13.3478078,103.842496,17z/data=!4m6!3m5!1s0x311017005de4a71f:0xf556e3dde44911bf!8m2!3d13.3478078!4d103.842496!16s%2Fg%2F11yv9j9hrt',
 }
 
 /** Each swatch names a fabric photograph; see FABRICS in ColoursVenue. */
