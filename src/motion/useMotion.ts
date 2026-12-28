@@ -14,17 +14,13 @@ import { useEffect } from 'react'
 
 /**
  * Everything rises from below, the way the front page does — except the
- * gallery, where each photograph slides in from the side of the grid it
- * sits on, so the two columns meet in the middle as you scroll.
+ * gallery's photographs, which have a motion of their own: see useAlbum.
  */
 const RISE = 'translateY(34px)'
-const SLIDE = 54
 const OFFSETS: Record<string, string> = {
   up: RISE,
   zoom: RISE,
   fade: RISE,
-  left: `translateX(-${SLIDE}px)`,
-  right: `translateX(${SLIDE}px)`,
 }
 
 /** Slower than the original 900ms — the rise should be unhurried. */

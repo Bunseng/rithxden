@@ -116,15 +116,15 @@ export function PictureSlot({
   style?: CSSProperties
   /** When given, the slot becomes a button that opens the full-screen view. */
   onOpen?: () => void
-  /** Which way it comes in — the gallery sends its two columns inwards. */
-  reveal?: 'up' | 'left' | 'right' | 'zoom' | 'fade'
+  /** Which way it comes in; null for the gallery, which moves its own. */
+  reveal?: 'up' | 'left' | 'right' | 'zoom' | 'fade' | null
   /** Marks the slot so the full-screen view can find it to zoom from and to. */
   slot?: number
 }) {
   const interactive = !!onOpen && !!src
   return (
     <div
-      data-reveal={reveal}
+      data-reveal={reveal ?? undefined}
       data-slot={slot}
       role={interactive ? 'button' : undefined}
       tabIndex={interactive ? 0 : undefined}

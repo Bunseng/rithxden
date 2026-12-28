@@ -119,6 +119,7 @@ export function MusicPlayer() {
           dragging, tapping anywhere along it and the arrow keys all work
           without writing any of it. --p paints the part already played. */}
       <input
+        data-reveal="zoom"
         className="seek"
         type="range"
         min={0}

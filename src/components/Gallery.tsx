@@ -4,6 +4,7 @@ import { Lightbox } from './Lightbox'
 import { PictureSlot, TitleBanner } from './bits'
 import { gallerySlots, words } from '../data/wedding'
 import { photos, src as photoSrc } from '../data/gallery'
+import { useAlbum } from '../motion/useAlbum'
 import paper from '../assets/site/paper.webp'
 
 const BUTTERFLIES: ButterflySpec[] = [
@@ -19,19 +20,6 @@ const photoFor = (i: number) => (photos.length ? photoSrc(photos[i % photos.leng
 /** The viewer gets the largest rendition, not the grid-sized one. */
 const fullFor = (i: number) => photoSrc(photos[i % photos.length], 2000)
 
-/**
- * Which way each slot comes in: the left column from the left, the right
- * column from the right, so the grid closes towards the middle as you
- * scroll. The two full-width slots alternate rather than both entering the
- * same way. Worked out once, here, rather than counted during a render.
- */
-const REVEAL = (() => {
-  let wide = 0
-  return gallerySlots.map((s) =>
-    s.group.startsWith('full') ? (wide++ % 2 === 0 ? 'left' : 'right') : s.col === 0 ? 'left' : 'right',
-  )
-})()
-
 const COL: React.CSSProperties = { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 9 }
 
 export function Gallery() {
@@ -42,6 +30,16 @@ export function Gallery() {
     (i: number) => grid.current?.querySelector<HTMLElement>(`[data-slot="${i}"]`) ?? null,
     [],
   )
+
+  const holdStill = useAlbum(grid)
+  const openAt = (i: number) => {
+    holdStill.current?.(true)
+    setOpen(i)
+  }
+  const close = () => {
+    setOpen(null)
+    holdStill.current?.(false)
+  }
 
   // Every slot in reading order, so the viewer pages through the grid the
   // way it is laid out rather than the order the photos happen to be in.
@@ -54,16 +52,17 @@ export function Gallery() {
   const slot = (i: number) => {
     const s = gallerySlots[i]
     return (
-      <PictureSlot
-        key={i}
-        slot={i}
-        caption={s.caption}
-        ratio={s.ratio}
-        position={s.position}
-        src={photoFor(i)}
-        reveal={REVEAL[i]}
-        onOpen={() => setOpen(i)}
-      />
+      <div key={i} data-page={s.group.startsWith('full') ? 'wide' : s.col === 0 ? 'left' : 'right'}>
+        <PictureSlot
+          slot={i}
+          caption={s.caption}
+          ratio={s.ratio}
+          position={s.position}
+          src={photoFor(i)}
+          reveal={null}
+          onOpen={() => openAt(i)}
+        />
+      </div>
     )
   }
 
@@ -132,7 +131,7 @@ export function Gallery() {
       </div>
 
       {open !== null && photos.length > 0 && (
-        <Lightbox photos={full} index={open} tileOf={tileOf} onIndex={setOpen} onClose={() => setOpen(null)} />
+        <Lightbox photos={full} index={open} tileOf={tileOf} onIndex={setOpen} onClose={close} />
       )}
     </section>
   )
