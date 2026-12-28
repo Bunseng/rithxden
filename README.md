@@ -140,6 +140,6 @@ preview works on whatever domain the deployment lands on. Set
 - Line-height stays at the original's values (1.55–2) so the vowel marks clear.
 - Parents are written "លោក X" / "លោកស្រី Y" on separate lines.
 - `@fontsource` ships Khmer in a separate subset file: import
-  `@fontsource/kantumruy-pro/khmer-400.css`, not `.../400.css`.
+  `@fontsource/google-sans/khmer-400.css`, not `.../400.css`.
 
 Credit: Rith x Den
