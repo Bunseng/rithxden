@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import svgr from 'vite-plugin-svgr'
 
@@ -19,6 +19,19 @@ export default defineConfig({
     {
       name: 'og-origin',
       transformIndexHtml: (html) => html.replaceAll('%OG_ORIGIN%', ogOrigin),
+    },
+    {
+      // Vercel runs api/ itself; this stands in for it under `npm run dev`.
+      name: 'api-guest',
+      configureServer(server) {
+        process.env.GUESTS_URL ??= loadEnv(server.config.mode, server.config.root, 'GUESTS_').GUESTS_URL
+        server.middlewares.use('/api/guest', async (req, res) => {
+          const { GET } = await server.ssrLoadModule('/api/guest.js')
+          const r: Response = await GET(new Request(`http://localhost${req.originalUrl}`))
+          r.headers.forEach((v, k) => res.setHeader(k, v))
+          res.end(await r.text())
+        })
+      },
     },
     react(),
     // `import Crest from './crest.svg?react'` -> a React component, so the

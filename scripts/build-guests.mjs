@@ -20,8 +20,12 @@
  *   id · code · លេខ                   the link's code           (optional)
  *   link · តំណ                        written back, not read    (optional)
  *
- * Without an id column each row gets `g1`, `g2`, … in sheet order, so
- * adding rows later never changes anyone's existing link.
+ * Without an id, a row keeps the code in its link column; without that
+ * either it gets `g1`, `g2`, … in sheet order, so adding rows at the end
+ * never changes anyone's existing link.
+ *
+ * The live site reads the same sheet through api/guest.js. This list is what
+ * it falls back on, so it is worth refreshing now and then.
  *
  * Writes src/data/guests.ts, writes each guest's link back into the
  * spreadsheet's `link` column, and prints them all.
@@ -31,16 +35,12 @@
 import ExcelJS from 'exceljs'
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import { fetchSheet, readGuests } from './lib/guest-sheet.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const SRC = process.argv[2] ?? process.env.GUESTS_URL ?? path.join(ROOT, 'assets-src/guests.xlsx')
 const isUrl = /^https?:\/\//i.test(SRC)
 const OUT = path.join(ROOT, 'src/data/guests.ts')
-
-const NAME_KEYS = ['name', 'guest', 'fullname', 'ឈ្មោះ', 'ភ្ញៀវ', 'ឈ្មោះភ្ញៀវ']
-const TITLE_KEYS = ['title', 'honorific', 'prefix', 'បុព្វបទ', 'ងារ']
-const ID_KEYS = ['id', 'code', 'slug', 'លេខ', 'កូដ']
-const LINK_KEYS = ['link', 'url', 'តំណ', 'តំណភ្ជាប់']
 
 /** Where the invitation lives, for the links written into the sheet. */
 async function siteUrl() {
@@ -49,8 +49,6 @@ async function siteUrl() {
   const m = src.match(/url:\s*'([^']+)'/)
   return (m?.[1] ?? 'https://rithxden.vercel.app').replace(/\/+$/, '')
 }
-
-const norm = (s) => String(s ?? '').trim().toLowerCase().replace(/\s+/g, '')
 
 /** ExcelJS gives rich text and formula cells as objects, not strings. */
 function cellText(v) {
@@ -64,51 +62,6 @@ function cellText(v) {
   return String(v)
 }
 
-/** docs.google.com/spreadsheets/d/<id>/edit#gid=<gid> -> its CSV export. */
-function sheetCsvUrl(url) {
-  const id = url.match(/\/spreadsheets\/d\/([\w-]+)/)?.[1]
-  if (!id) throw new Error(`that does not look like a Google Sheet URL:\n  ${url}`)
-  // No gid means the first tab, which is NOT always gid 0 — a sheet
-  // imported from .xlsx gets an arbitrary one, and asking for 0 is a 400.
-  const gid = url.match(/[#&?]gid=(\d+)/)?.[1]
-  const base = `https://docs.google.com/spreadsheets/d/${id}/export?format=csv`
-  return gid ? `${base}&gid=${gid}` : base
-}
-
-/** Enough CSV for a spreadsheet export: quotes, doubled quotes, newlines. */
-function parseCsv(text) {
-  const rows = [[]]
-  let field = ''
-  let quoted = false
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i]
-    if (quoted) {
-      if (c === '"' && text[i + 1] === '"') { field += '"'; i++ }
-      else if (c === '"') quoted = false
-      else field += c
-    } else if (c === '"') quoted = true
-    else if (c === ',') { rows.at(-1).push(field); field = '' }
-    else if (c === '\n') { rows.at(-1).push(field); field = ''; rows.push([]) }
-    else if (c !== '\r') field += c
-  }
-  rows.at(-1).push(field)
-  if (rows.at(-1).every((f) => f === '')) rows.pop()
-  return rows
-}
-
-async function fetchSheet(url) {
-  const csv = sheetCsvUrl(url)
-  const res = await fetch(csv, { redirect: 'follow' })
-  const body = await res.text()
-  if (!res.ok || /^\s*<(!doctype|html)/i.test(body)) {
-    throw new Error(
-      `could not read that Google Sheet (HTTP ${res.status}).\n` +
-        `  In the sheet: Share -> General access -> "Anyone with the link" -> Viewer.`,
-    )
-  }
-  return parseCsv(body)
-}
-
 async function main() {
   // Both sources end up as the same thing: a list of rows of plain strings,
   // 1-based so the row numbers match what the spreadsheet shows.
@@ -117,8 +70,7 @@ async function main() {
   let sheet = null
 
   if (isUrl) {
-    const csv = await fetchSheet(SRC)
-    rows = csv.map((r) => r.map((c) => c.trim()))
+    rows = await fetchSheet(SRC)
   } else {
     wb = new ExcelJS.Workbook()
     await wb.xlsx.readFile(SRC)
@@ -131,44 +83,10 @@ async function main() {
     })
   }
 
-  // find the header row — the first row that names a guest column
-  let headerRow = 0
-  const col = {}
-  rows.forEach((cells, i) => {
-    if (headerRow || !cells) return
-    const at = cells.map(norm)
-    const nameCol = at.findIndex((v) => NAME_KEYS.includes(v))
-    if (nameCol < 0) return
-    headerRow = i + 1
-    col.name = nameCol
-    at.forEach((v, c) => {
-      if (TITLE_KEYS.includes(v)) col.title = c
-      if (ID_KEYS.includes(v)) col.id = c
-      if (LINK_KEYS.includes(v)) col.link = c
-    })
-  })
-
-  if (!headerRow) {
-    throw new Error(
-      `could not find a name column in ${SRC}.\n` +
-        `  Add a header cell reading one of: ${NAME_KEYS.join(', ')}`,
-    )
+  const { guests, duplicates, col } = readGuests(rows)
+  if (duplicates.length) {
+    throw new Error(duplicates.map((g) => `the code "${g.id}" is used twice; the second is ${g.name}, on row ${g.row}`).join('\n'))
   }
-
-  const guests = []
-  const seen = new Set()
-  rows.forEach((cells, i) => {
-    const n = i + 1
-    if (n <= headerRow || !cells) return
-    const name = (cells[col.name] ?? '').trim()
-    if (!name) return
-    const title = col.title == null ? '' : (cells[col.title] ?? '').trim()
-    let id = col.id == null ? '' : (cells[col.id] ?? '').trim()
-    if (!id) id = `g${guests.length + 1}`
-    if (seen.has(id)) throw new Error(`duplicate id "${id}" on row ${n}`)
-    seen.add(id)
-    guests.push({ id, name, ...(title ? { title } : {}), row: n })
-  })
 
   if (!guests.length) throw new Error(`no guest rows found below the header in ${SRC}`)
 

@@ -1,7 +1,8 @@
+import { useEffect, useState } from 'react'
 import { Butterflies, type ButterflySpec } from './Butterfly'
 import { useMusic } from '../motion/useMusic'
 import { couple, words } from '../data/wedding'
-import { guestFromUrl } from '../lib/guest'
+import { bundledGuest, liveGuest, mayBeNew } from '../lib/guest'
 import olive from '../assets/site/olive.webp'
 import pka from '../assets/site/pka.svg'
 import andSvg from '../assets/site/and.svg'
@@ -13,13 +14,27 @@ const BUTTERFLIES: ButterflySpec[] = [
   { dx: 60, dy: -40, left: '20%', top: '80%', w: 22, h: 19, a: '#f4d35e', b: '#fdffca', stroke: '#3b4708' },
 ]
 
-/** Resolved once: the link a guest opens does not change under them. */
-const guest = guestFromUrl()
-
 /** `leaving` is owned by App: the cover zooms past the viewer while the
     invitation irises open underneath it, so the two must be timed together. */
 export function Cover({ onOpen, leaving }: { onOpen: () => void; leaving: boolean }) {
   const music = useMusic()
+
+  // The bundled name straight away, then whatever the sheet says now. A
+  // guest too new to be bundled gets an empty place kept for them, so their
+  // name arriving does not push the button down.
+  const [guest, setGuest] = useState(bundledGuest)
+  const [waiting, setWaiting] = useState(mayBeNew)
+  useEffect(() => {
+    let gone = false
+    liveGuest.then((g) => {
+      if (gone) return
+      if (g) setGuest(g)
+      setWaiting(false)
+    })
+    return () => {
+      gone = true
+    }
+  }, [])
 
   const open = () => {
     if (leaving) return
@@ -141,38 +156,38 @@ export function Cover({ onOpen, leaving }: { onOpen: () => void; leaving: boolea
             rather than another button — the open button directly below
             already owns the cream pill shape. Omitted entirely when the
             link carries no ?to= id. */}
-        {guest && (
-          <div
-            data-reveal="up"
-            data-delay="1000"
-            style={{
-              marginTop: 'clamp(14px, 3.4svh, 30px)',
-              maxWidth: '100%',
-              padding: 4,
-              border: '1px solid rgba(246, 196, 0, 0.45)',
-              borderRadius: 6,
-            }}
-          >
-            <p
+        {(guest || waiting) && (
+          <div data-reveal="up" data-delay="1000" style={{ marginTop: 'clamp(14px, 3.4svh, 30px)', maxWidth: '100%' }}>
+            <div
               style={{
-                margin: 0,
-                padding: '11px clamp(22px, 7vw, 40px)',
-                border: '1px solid rgba(246, 196, 0, 0.3)',
-                borderRadius: 3,
-                background: 'rgba(20, 26, 6, 0.2)',
-                fontSize: 'clamp(18px, 5vw, 25px)',
-                fontWeight: 700,
-                // Real names run to "លោក អគ្គនាយក ពៅ បញ្ញា ព្រមទាំងភរិយា" —
-                // 35 characters. A nowrap plate ellipsised those away, so
-                // it wraps instead, and the extra line-height keeps the
-                // Khmer vowel signs clear of the rule.
-                lineHeight: 1.75,
-                color: '#fdffca',
-                overflowWrap: 'break-word',
+                opacity: guest ? 1 : 0,
+                transition: 'opacity 700ms ease',
+                padding: 4,
+                border: '1px solid rgba(246, 196, 0, 0.45)',
+                borderRadius: 6,
               }}
             >
-              {[guest.title, guest.name].filter(Boolean).join(' ')}
-            </p>
+              <p
+                style={{
+                  margin: 0,
+                  padding: '11px clamp(22px, 7vw, 40px)',
+                  border: '1px solid rgba(246, 196, 0, 0.3)',
+                  borderRadius: 3,
+                  background: 'rgba(20, 26, 6, 0.2)',
+                  fontSize: 'clamp(18px, 5vw, 25px)',
+                  fontWeight: 700,
+                  // Real names run to "លោក អគ្គនាយក ពៅ បញ្ញា ព្រមទាំងភរិយា" —
+                  // 35 characters. A nowrap plate ellipsised those away, so
+                  // it wraps instead, and the extra line-height keeps the
+                  // Khmer vowel signs clear of the rule.
+                  lineHeight: 1.75,
+                  color: '#fdffca',
+                  overflowWrap: 'break-word',
+                }}
+              >
+                {guest ? [guest.title, guest.name].filter(Boolean).join(' ') : '\u00a0'}
+              </p>
+            </div>
           </div>
         )}
 

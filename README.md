@@ -85,6 +85,24 @@ them itself, with this in the `link` column:
 The name is only ever looked up by id in the bundled list — never read out
 of the URL — so a hand-edited link cannot put arbitrary text on the cover.
 
+### Names update by themselves
+
+The live site asks the Google Sheet who a link belongs to (`api/guest.js`,
+a Vercel function), so a name added or corrected there shows within about a
+minute, with no deploy. The guest is sent their own name and nothing else.
+
+It needs the sheet's address in an environment variable called `GUESTS_URL`:
+in Vercel under Settings → Environment Variables, and locally in `.env.local`,
+which also lets `npm run guests` run without the URL. It is not in the code
+because this repository is public.
+
+A row keeps the code written in its `link` (or `id`) column wherever it is
+moved to; a row with neither is numbered by its place in the list. So give
+each new guest a link with the next number, and never reuse one.
+
+`src/data/guests.ts` is the fallback for when Google cannot be reached. Run
+`npm run guests` and deploy now and then to keep it current.
+
 **One thing to weigh:** the list ships inside the JavaScript bundle, so a
 guest who looks could read every name in it. That is normal for a static
 invitation and usually fine, but if the list should stay private, say so
